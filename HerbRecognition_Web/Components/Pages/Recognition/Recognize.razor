@@ -17,7 +17,7 @@
     Zdjęcie jest zmniejszane w przeglądarce do 1024 px (JPEG, bez EXIF/GPS) i wysyłane do API.
     API pyta dwa modele i ogłasza wynik głosowania trzech typów:
       1. BioCLIP – rozpoznanie ze zdjęcia,
-      2. BioCLIP – wypełniony formularz + wyszukiwarka eZielnika,
+      2. OpenCLIP – wypełniony formularz (tylko ze zdjęcia) + wyszukiwarka eZielnika,
       3. PlantCLEF (Pl@ntNet) – rozpoznanie ze zdjęcia.
     Zdjęcie nie jest zapisywane na serwerze (chyba że użytkownik zgłosi z nim nową roślinę).
 *@
@@ -362,9 +362,11 @@
             <p class="rc-credits">
                 Analiza trwała @((result.DurationMs / 1000.0).ToString("0.0")) s. Zdjęcie nie zostało zapisane.
                 Modele: <a href="https://imageomics.github.io/bioclip/" target="_blank" rel="noopener noreferrer">BioCLIP</a>
-                (Imageomics, licencja MIT) oraz
+                (Imageomics, licencja MIT),
                 <a href="https://zenodo.org/records/10848263" target="_blank" rel="noopener noreferrer">PlantCLEF 2024</a>
-                (Pl@ntNet, licencja CC BY 4.0).
+                (Pl@ntNet, licencja CC BY 4.0) oraz
+                <a href="https://huggingface.co/laion/CLIP-ViT-B-16-laion2B-s34B-b88K" target="_blank" rel="noopener noreferrer">OpenCLIP ViT-B/16</a>
+                (LAION, licencja MIT).
             </p>
         </section>
     }

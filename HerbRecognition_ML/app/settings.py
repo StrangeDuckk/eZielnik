@@ -43,6 +43,12 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 # "hf-hub:imageomics/bioclip-2" – ViT-L/14, dokładniejszy, ale ok. 1,7 GB RAM
 BIOCLIP_MODEL = os.getenv("BIOCLIP_MODEL", "hf-hub:imageomics/bioclip")
 
+# ----- model do formularza: ogólny CLIP -----
+# BioCLIP dostrojono na nazwach gatunków i słabo rozumie zwykłe opisy ("różowy kwiat",
+# "liście z plamkami"), dlatego formularz wypełnia ogólny model CLIP, uczony na
+# 2 mld par zdjęcie–podpis z internetu. Ok. 0,6 GB RAM. Pusty = formularz wypełnia BioCLIP.
+FORM_MODEL = os.getenv("FORM_MODEL", "hf-hub:laion/CLIP-ViT-B-16-laion2B-s34B-b88K")
+
 # ----- model 2: PlantCLEF 2024 (Pl@ntNet) -----
 PLANTCLEF_ENABLED = _bool("PLANTCLEF_ENABLED", True)
 PLANTCLEF_ARCH = "vit_base_patch14_reg4_dinov2.lvd142m"
@@ -73,6 +79,11 @@ MAX_UPLOAD_BYTES = 12 * 1024 * 1024
 
 # ----- wypełnianie formularza (progi pewności 0–1; niżej = więcej pól, ale więcej pomyłek) -----
 FORM_TYPE_MIN = _float("FORM_TYPE_MIN", 0.50)     # typ rośliny
-FORM_ORGAN_MIN = _float("FORM_ORGAN_MIN", 0.15)   # czy dana część jest widoczna na zdjęciu
-FORM_FIELD_MIN = _float("FORM_FIELD_MIN", 0.40)   # kolor / kształt / powierzchnia
-FORM_FLAG_MIN = _float("FORM_FLAG_MIN", 0.75)     # pola Tak/Nie
+FORM_ORGAN_MIN = _float("FORM_ORGAN_MIN", 0.30)   # czy dana część jest widoczna na zdjęciu
+FORM_FRUIT_MIN = _float("FORM_FRUIT_MIN", 0.40)   # owoc – wyżej, bo pąki i kwiaty łatwo wziąć za owoce
+FORM_ROOT_MIN = _float("FORM_ROOT_MIN", 0.45)     # korzeń – tylko gdy naprawdę go widać
+FORM_FIELD_MIN = _float("FORM_FIELD_MIN", 0.40)   # kolor / kształt
+FORM_SURFACE_MIN = _float("FORM_SURFACE_MIN", 0.55)  # powierzchnia – trudniej ją ocenić ze zdjęcia
+FORM_KINGDOM_WEIGHT = _float("FORM_KINGDOM_WEIGHT", 0.5)    # grzyb czy roślina: ile waży królestwo wg BioCLIP
+FORM_PALETTE_WEIGHT = _float("FORM_PALETTE_WEIGHT", 0.45)    # kolor: ile waży paleta zdjęcia
+FORM_FLAG_MIN = _float("FORM_FLAG_MIN", 0.85)     # pola Tak/Nie

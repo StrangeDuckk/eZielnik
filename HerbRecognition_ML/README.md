@@ -50,3 +50,8 @@ tools/eval.py         test trafności na własnych zdjęciach (tabela do pracy)
   https://zenodo.org/records/10848263
 
 Obie licencje wymagają podania autorów. Informacja jest na stronie „Rozpoznaj” w aplikacji i w tym pliku.
+
+
+polecenie uruchamiajace dockera lokalnie:
+
+    docker compose -f docker-compose.yml -f docker-compose.local.yml up --build ml

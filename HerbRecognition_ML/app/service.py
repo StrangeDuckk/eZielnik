@@ -26,6 +26,7 @@ log = logging.getLogger("ml.service")
 class Recognizer:
     def __init__(self):
         self.bioclip: BioClip | None = None
+        self.form_model: BioClip | None = None   # ogólny CLIP do formularza (albo None = BioCLIP)
         self.plantclef: plantclef.PlantClef | None = None
 
         # etykiety do rozpoznawania gatunku przez BioCLIP (bez roślin z bazy – te dochodzą w zapytaniu)
@@ -51,6 +52,14 @@ class Recognizer:
             self.progress = "BioCLIP"
             self.bioclip = BioClip()
 
+            if settings.FORM_MODEL:
+                self.progress = "model formularza"
+                try:
+                    self.form_model = BioClip(settings.FORM_MODEL)
+                except Exception as ex:
+                    log.exception("Model formularza się nie wczytał – formularz wypełni BioCLIP")
+                    self.errors.append(f"Model formularza: {ex}")
+
             if settings.PLANTCLEF_ENABLED:
                 if plantclef.files_ready():
                     self.progress = "PlantCLEF"
@@ -72,20 +81,13 @@ class Recognizer:
             self.errors.append(str(ex))
 
     def _prepare_static_labels(self) -> None:
-        """Nazwy gatunków spoza bazy: cała lista PlantCLEF + grzyby z data/fungi.txt."""
+        """Nazwy gatunków spoza bazy: cała lista PlantCLEF (rośliny z bazy dochodzą w każdym zapytaniu)."""
         labels: dict[str, str] = {}
 
         if self.plantclef:
             for name in self.plantclef.all_names():
                 labels.setdefault(names.canonical(name), name)
 
-        fungi = settings.DATA_DIR / "fungi.txt"
-        if fungi.exists():
-            for line in fungi.read_text(encoding="utf-8").splitlines():
-                line = line.split("#", 1)[0].strip()
-                if line:
-                    shown = names.display_name(line)
-                    labels.setdefault(names.canonical(shown), shown)
 
         self.static_labels = list(labels.values())
         self.static_keys = set(labels.keys())
@@ -101,6 +103,7 @@ class Recognizer:
             "status": self.status,
             "progress": self.progress,
             "bioclip": self.bioclip.name if self.bioclip else None,
+            "formModel": self.form_model.name if self.form_model else None,
             "plantclef": self.plantclef is not None,
             "speciesLabels": len(self.static_labels),
             "errors": self.errors,
@@ -158,7 +161,16 @@ class Recognizer:
 
             # ---------- BioCLIP: zdjęcie -> formularz ----------
             t = time.perf_counter()
-            form = fill(self.bioclip, image_vec, dictionaries)
+            # formularz wypełniany WYŁĄCZNIE ze zdjęcia – bez wyników rozpoznawania gatunku.
+            # Cechy ocenia ogólny CLIP; BioCLIP dokłada tylko ocenę królestwa (grzyb / roślina).
+            if self.form_model:
+                form_vec = self.form_model.encode_image(image)
+                form = fill(self.form_model, form_vec, dictionaries, image=image,
+                            kingdom_model=self.bioclip, kingdom_vec=image_vec)
+                form["model"] = "OpenCLIP ViT-B/16 (LAION-2B)"
+            else:
+                form = fill(self.bioclip, image_vec, dictionaries, image=image)
+                form["model"] = "BioCLIP"
             timings["bioclipForm"] = _ms(t)
 
         return {

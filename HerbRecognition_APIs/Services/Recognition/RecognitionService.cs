@@ -17,7 +17,7 @@ namespace HerbRecognition_APIs.Services.Recognition
     /// Rozpoznawanie rośliny ze zdjęcia – trzy głosy i głosowanie.
     ///
     ///   1. BioCLIP, zdjęcie      – model porównuje zdjęcie z nazwami gatunków,
-    ///   2. BioCLIP, formularz    – model wypełnia formularz cech, a wyszukiwarka
+    ///   2. OpenCLIP, formularz   – ogólny model CLIP wypełnia formularz cech ze zdjęcia, a wyszukiwarka
     ///                              eZielnika (PlantSearchService) wskazuje najlepiej pasującą roślinę z bazy,
     ///   3. PlantCLEF, zdjęcie    – klasyfikator Pl@ntNet wskazuje gatunek.
     ///
@@ -67,7 +67,7 @@ namespace HerbRecognition_APIs.Services.Recognition
                 {
                     plantTypes = plantTypes.Select(t => new { id = t.Id, name = t.Name }),
                     colors = await data.Colors.AsNoTracking()
-                        .Select(c => new { id = c.Id, name = c.ColorName }).ToListAsync(ct),
+                        .Select(c => new { id = c.Id, name = c.ColorName, r = c.R, g = c.G, b = c.B }).ToListAsync(ct),
                     shapes = await data.Shapes.AsNoTracking()
                         .Select(s => new { id = s.Id, name = s.ShapeName }).ToListAsync(ct),
                     surfaces = await data.Surfaces.AsNoTracking()
@@ -112,7 +112,7 @@ namespace HerbRecognition_APIs.Services.Recognition
             var formVote = new RecognitionVoteDTO
             {
                 Source = SourceBioclipForm,
-                ModelName = "BioCLIP",
+                ModelName = analysis.Form?.Model ?? "OpenCLIP",
                 Method = "Wypełniony formularz + wyszukiwarka eZielnika"
             };
 
@@ -292,6 +292,7 @@ namespace HerbRecognition_APIs.Services.Recognition
                     "fruit" => c.Fruit ??= new PartCriteriaDTO(),
                     "hat" => c.Hat ??= new PartCriteriaDTO(),
                     "stalk" => c.Stalk ??= new PartCriteriaDTO(),
+                    "root" => c.Root ??= new PartCriteriaDTO(),
                     _ => null
                 };
 
@@ -319,6 +320,7 @@ namespace HerbRecognition_APIs.Services.Recognition
                 "fruit" => "Owoc",
                 "hat" => "Kapelusz",
                 "stalk" => "Pień",
+                "root" => "Korzeń",
                 _ => f.Part
             },
             Field = f.Field switch

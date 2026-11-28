@@ -1,5 +1,8 @@
 """
-Model 1: BioCLIP (Imageomics, licencja MIT).
+Modele typu CLIP (biblioteka open_clip):
+  - BioCLIP (Imageomics, licencja MIT) – rozpoznawanie gatunku,
+  - ogólny OpenCLIP ViT-B/16 uczony na LAION-2B (licencja MIT) – wypełnianie formularza.
+Oba działają tak samo, więc obsługuje je ta sama klasa.
 
 Model zamienia zdjęcie i tekst na wektory w tej samej przestrzeni. Im bliżej
 wektor zdjęcia jest wektora opisu (np. "a photo of Mentha piperita."), tym
@@ -66,7 +69,7 @@ class BioClip:
         self.model.eval()
         self.logit_scale = float(self.model.logit_scale.exp().item())
         self.cache = TextCache(model_name)
-        log.info("BioCLIP gotowy (logit_scale=%.1f)", self.logit_scale)
+        log.info("%s gotowy (logit_scale=%.1f)", model_name, self.logit_scale)
 
     # ------------------------------------------------------------------
 

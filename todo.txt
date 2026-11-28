@@ -1,11 +1,6 @@
-- dostosowac zeby model lepiej wypelnial formularz
-	- formularz w cssie switche po rozwinieciu pogubil
-	-  domek ma sie pojawic tez przy ezielniku web
-	- na gorze przepisy maja sie zmienic we wszystkie przepisy
-
 - wypelnienie formularza do dodania nowej rosliny zdjeciem
 
-- poprawic read me
+- poprawic wszistkie read me
 
 ------------------------------------- jesli starczy czasu: -------------------------
 - testy jednostkowe bazy i api

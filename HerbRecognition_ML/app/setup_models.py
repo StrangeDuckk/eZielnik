@@ -127,6 +127,12 @@ def setup_bioclip() -> None:
     del model
     log.info("BioCLIP: OK")
 
+    if settings.FORM_MODEL:
+        log.info("Model formularza: sprawdzanie / pobieranie %s", settings.FORM_MODEL)
+        model, _, _ = open_clip.create_model_and_transforms(settings.FORM_MODEL)
+        del model
+        log.info("Model formularza: OK")
+
 
 # ---------------------------------------------------------------------
 #  PlantCLEF – wagi

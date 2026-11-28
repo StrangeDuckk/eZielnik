@@ -115,6 +115,7 @@ namespace HerbRecognition_APIs.DTOs.Recognition
 
     public class MlForm
     {
+        public string? Model { get; set; }
         public Dictionary<string, double>? Organs { get; set; }
         public List<string>? VisibleParts { get; set; }
         public List<MlField> Fields { get; set; } = new();
