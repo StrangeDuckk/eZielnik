@@ -1,5 +1,5 @@
-using HerbRecognition_APIs.DTOs;
-using HerbRecognition_APIs.Services;
+using HerbRecognition_APIs.DTOs.Products;
+using HerbRecognition_APIs.Services.Products;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 

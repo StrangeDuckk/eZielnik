@@ -2,6 +2,9 @@ using HerbRecognition_Web.Components;
 using HerbRecognition_Web.Communication.Services;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
+using HerbRecognition_Web.Communication.Services.API;
+using HerbRecognition_Web.Communication.Services.Auth;
+using HerbRecognition_Web.Communication.Services.State;
 
 var builder = WebApplication.CreateBuilder(args);
 

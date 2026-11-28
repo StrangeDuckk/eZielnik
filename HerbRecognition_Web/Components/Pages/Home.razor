@@ -2,7 +2,11 @@
 @implements IDisposable
 
 @using HerbRecognition_Web.Communication.Services
+@using HerbRecognition_Web.Communication.Services.API
+@using HerbRecognition_Web.Communication.Services.Helpers
 @using HerbRecognition_Web.Components.Shared
+@using HerbRecognition_Web.Components.Shared.Cards
+@using HerbRecognition_Web.Components.Shared.Search
 
 @inject PlantApiService PlantApi
 @inject PersistentComponentState AppState
@@ -77,10 +81,6 @@
                     <span>→</span>
                 </a>
 
-                <a href="#about" class="secondary-button">
-                    O projekcie
-                </a>
-
             </div>
 
         </div>
@@ -145,9 +145,8 @@
         <p>
             Projekt łączy aplikację webową z bazą danych zawierającą
             informacje o roślinach, ich charakterystycznych cechach oraz właściwościach.
-            W przyszłości użytkownik będzie mógł wykorzystać te dane
-            do identyfikacji interesujących go gatunków.
-            ONLINE!
+            Dzięki wizji maszynowej od teraz użytkownik będzie mógł wykorzystać te dane
+            do identyfikacji interesujących go gatunków również po przesłanym zdjęciu.
         </p>
 
     </div>

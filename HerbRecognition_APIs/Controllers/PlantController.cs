@@ -1,4 +1,7 @@
-﻿using HerbRecognition_APIs.Services;
+﻿using HerbRecognition_APIs.Services.Helpers;
+using HerbRecognition_APIs.Services.Pictures;
+using HerbRecognition_APIs.Services.Plants;
+using HerbRecognition_APIs.Services.Submissions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -6,7 +9,7 @@ namespace HerbRecognition_APIs.Controllers
 {
     [ApiController]
     [Route("api/plants")]
-    public class PlantController(IDbService dbService, ISubmissionService submissions, IPictureService pictures) : ControllerBase
+    public class PlantController(IPlantService dbService, ISubmissionService submissions, IPictureService pictures) : ControllerBase
     {
         [HttpGet]
         public async Task<IActionResult> GetPlants()

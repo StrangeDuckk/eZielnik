@@ -1,0 +1,146 @@
+@using HerbRecognition_Web.Communication.DTOs
+@using HerbRecognition_Web.Communication.DTOs.Products
+@using HerbRecognition_Web.Communication.Services
+@using HerbRecognition_Web.Communication.Services.Helpers
+
+@*
+    Kafelek przepisu – biblioteka przepisów i sekcja "Przepisy" na stronie rośliny i wyszukiwanie po formularzu.
+    Zawsze pokazuje: z jakich roślin, na co działa i substancje czynne.
+*@
+
+<article class="prod-card @(Item.IsPending ? "is-pending" : "")">
+
+    <div class="prod-card-media">
+        @if (thumbnail is not null)
+        {
+            <img src="@thumbnail" alt="" loading="lazy" />
+        }
+        else
+        {
+            <span class="prod-card-placeholder" aria-hidden="true">@icon</span>
+        }
+
+        <div class="prod-card-pills">
+            @if (MatchPercent is int percent)
+            {
+                <span class="match-badge @MatchClass(percent)">@percent%</span>
+            }
+
+            <span class="prod-pill">
+                <span aria-hidden="true">@icon</span>
+                @(Item.ProductTypeName ?? "Produkt")
+            </span>
+
+            @if (Item.IsPending)
+            {
+                <span class="prod-pill is-pending">Niezweryfikowany</span>
+            }
+        </div>
+
+        @* tylko wygoda – ochroną są strony admina i API (JWT z rolą Admin) *@
+        @if (ShowEdit)
+        {
+            <a class="prod-card-edit"
+               href="@(Item.IsPending ? $"/admin/product-submissions/{Item.Id}" : $"/admin/products/{Item.Id}")">
+                <span aria-hidden="true">✎</span> Edytuj
+            </a>
+        }
+    </div>
+
+    <div class="prod-card-body">
+        <h3 title="@Item.Name">
+            @if (Item.IsPending)
+            {
+                @Item.Name
+            }
+            else
+            {
+                @* link rozciągnięty na cały kafelek (CSS ::after) *@
+                <a href="@($"/products/{Item.Id}")" class="prod-card-link">@Item.Name</a>
+            }
+        </h3>
+
+        @if (Item.Plants.Count > 0)
+        {
+            <p class="prod-card-line">
+                <span class="prod-card-label">Z roślin</span>
+                @for (var i = 0; i < Item.Plants.Count; i++)
+                {
+                    var plant = Item.Plants[i];
+                    <span class="@(plant.IsApproved ? "" : "prod-plant-pending")"
+                          title="@(plant.IsApproved ? null : "Roślina czeka na weryfikację")">@plant.Name</span>
+                          @(i < Item.Plants.Count - 1 ? ", " : "")
+                }
+            </p>
+        }
+
+        @if (Item.Diseases.Count > 0)
+        {
+            <div class="prod-card-line prod-card-tags">
+                <span class="prod-card-label">Na</span>
+                @foreach (var disease in Item.Diseases.Take(MaxTags))
+                {
+                    <span class="prod-disease">@disease</span>
+                }
+                @if (Item.Diseases.Count > MaxTags)
+                {
+                    <span class="prod-disease is-more">+@(Item.Diseases.Count - MaxTags)</span>
+                }
+            </div>
+        }
+
+        @if (Item.ActiveSubstances.Count > 0)
+        {
+            <div class="prod-card-line prod-card-tags">
+                <span class="prod-card-label">Substancje</span>
+                @foreach (var substance in Item.ActiveSubstances.Take(MaxTags))
+                {
+                    <span class="prod-substance">@substance</span>
+                }
+                @if (Item.ActiveSubstances.Count > MaxTags)
+                {
+                    <span class="prod-substance is-more">+@(Item.ActiveSubstances.Count - MaxTags)</span>
+                }
+            </div>
+        }
+
+        @* wyszukiwanie przez formularz: pasek i liczba zgodnych cech *@
+        @if (MatchPercent is int match && ComparedCount > 0)
+        {
+            <div class="match-bar" aria-hidden="true">
+                <span style="@($"width: {match}%")"></span>
+            </div>
+            <p class="match-details">Zgodne cechy: @MatchedCount z @ComparedCount</p>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ProductPreviewDTO Item { get; set; } = new();
+
+    /// <summary>Zalogowany admin – przycisk "Edytuj".</summary>
+    [Parameter] public bool ShowEdit { get; set; }
+
+    // ----- tylko wyniki wyszukiwania przez formularz -----
+    [Parameter] public int? MatchPercent { get; set; }
+    [Parameter] public int MatchedCount { get; set; }
+    [Parameter] public int ComparedCount { get; set; }
+
+    private static string MatchClass(int percent) => percent switch
+    {
+        >= 80 => "high",
+        >= 50 => "medium",
+        _ => "low"
+    };
+
+    private const int MaxTags = 3;
+
+    private string icon = "🌿";
+    private string? thumbnail;
+
+    protected override void OnParametersSet()
+    {
+        icon = ProductTypeIcon.For(Item.ProductTypeName);
+        thumbnail = SafeUrl.Image(Item.MainThumbnailUrl);
+    }
+}

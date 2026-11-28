@@ -1,12 +1,6 @@
 # =====================================================================
 #  Eksport lokalnej bazy (struktura + dane) do pliku .dump
-#  Uruchom w PowerShellu z katalogu glownego repozytorium:
 #      .\Database\eksport-bazy.ps1
-#  Skrypt zapyta o haslo uzytkownika postgres.
-#  Plik .dump jest w .gitignore - NIE wrzucaj go do repozytorium.
-#
-#  (Plik celowo bez polskich znakow - Windows PowerShell 5.1 zle czyta
-#   pliki UTF-8 bez BOM i psuje wtedy cudzyslowy w kodzie.)
 # =====================================================================
 
 param(

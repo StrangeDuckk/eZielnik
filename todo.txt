@@ -1,0 +1,30 @@
+- ZROBIC ŁADNE 
+	-> wyrownanie styli, szczegolnie rozpoznawania obrazow i na home glownym przyciski
+	-> przepisy grid taki jak w bibliotece roslin
+	-> na navigation obok eZielnik zawsze domek + zamiast przepisy to Wszystkie przepisy	
+	-> panel admina zawsze ma klodke
+	-> rozpoznawanie ze zdjecia maja piktogram tak jak na odle
+	-> ezielnik musi miec na gorze ikonke ladna a nie blazora moze byc 🌿
+	-> css dla wyszukujacego formularza na tak/nie/niewiem
+
+- dostosowac zeby model lepiej wypelnial formularz
+	- formularz w cssie switche po rozwinieciu pogubil
+	-  domek ma sie pojawic tez przy ezielniku web
+	- na gorze przepisy maja sie zmienic we wszystkie przepisy
+
+- w formularzu dodac informacje i:
+	- łodyga kształt -> w przekroju
+	- miesiąc zbioru (przy kazdym) początek sezonu zbioru
+	- ksztalt -> dla lisci pojedynczego liscia
+	- ksztalt dla kwiatu -> cale kwiaty, nie pojedyncze listki
+	- smak w kwiecie -> smak zapachu i kwiatu
+	- w lisciach -> dlugosc srednia lisci
+
+- poprawic read me
+
+------------------------------------- jesli starczy czasu: -------------------------
+- testy jednostkowe bazy i api
+
+
+---------------------------------------------------------------------------------------
+logowanie do postgresa na serwerze: psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"

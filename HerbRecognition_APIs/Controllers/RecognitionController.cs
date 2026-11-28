@@ -1,4 +1,4 @@
-using HerbRecognition_APIs.Services;
+using HerbRecognition_APIs.Services.Recognition;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 

@@ -1,5 +1,9 @@
-﻿using HerbRecognition_APIs.DTOs;
-using HerbRecognition_APIs.Services;
+﻿using HerbRecognition_APIs.DTOs.Plants;
+using HerbRecognition_APIs.DTOs.Search;
+using HerbRecognition_APIs.Services.Helpers;
+using HerbRecognition_APIs.Services.Plants;
+using HerbRecognition_APIs.Services.Products;
+using HerbRecognition_APIs.Services.Submissions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -9,7 +13,7 @@ namespace HerbRecognition_APIs.Controllers
     [Route("api/search")]
     [EnableRateLimiting("search")]
     public class SearchController(
-        IDbService dbService,
+        IPlantService dbService,
         ISubmissionService submissions,
         IPlantSearchService plantSearch,
         IProductSearchService productSearch) : ControllerBase

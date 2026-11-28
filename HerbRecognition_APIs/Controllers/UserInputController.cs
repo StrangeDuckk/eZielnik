@@ -1,5 +1,5 @@
-﻿using HerbRecognition_APIs.DTOs;
-using HerbRecognition_APIs.Services;
+﻿using HerbRecognition_APIs.DTOs.Plants;
+using HerbRecognition_APIs.Services.Plants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -8,7 +8,7 @@ namespace HerbRecognition_APIs.Controllers
 {
     [ApiController]
     [Route("api/userInput")]
-    public class UserInputController(IDbService dbService) : ControllerBase
+    public class UserInputController(IPlantService dbService) : ControllerBase
     {
         [HttpPost]
         [EnableRateLimiting("submit")]       // ochrona przed zasypaniem bazy zgłoszeniami

@@ -1,5 +1,5 @@
-﻿using HerbRecognition_APIs.DTOs;
-using HerbRecognition_APIs.Services;
+﻿using HerbRecognition_APIs.DTOs.Plants;
+using HerbRecognition_APIs.Services.Plants;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
@@ -7,7 +7,7 @@ namespace HerbRecognition_APIs.Controllers
 {
     [ApiController]
     [Route("api/dictionaries")]
-    public class DisctionariesController(IDbService dbService) : ControllerBase
+    public class DisctionariesController(IPlantService dbService) : ControllerBase
     {
         [HttpGet("occurance")]
         public async Task<ActionResult<GetOccuranceDTO>> GetAllDictOccurancesAsync()

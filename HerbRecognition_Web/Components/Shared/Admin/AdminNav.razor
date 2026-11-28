@@ -1,0 +1,51 @@
+﻿@using HerbRecognition_Web.Communication.Services
+@using HerbRecognition_Web.Communication.Services.Auth
+@using Microsoft.AspNetCore.Components.Routing
+
+@inject AdminAuthService Auth
+@inject NavigationManager Nav
+
+@*
+    Górny pasek panelu admina – zawsze widoczny (przyklejony do góry ekranu).
+    Nową sekcję dodajesz jedną linijką w tablicy Sections.
+*@
+
+<nav class="admin-topbar" aria-label="Sekcje panelu administratora">
+    <div class="admin-topbar-inner">
+
+        <span class="admin-topbar-title">Panel admina</span>
+
+        <div class="admin-sections">
+            @foreach (var item in Sections)
+            {
+                <NavLink href="@item.Href" Match="@item.Match" class="admin-section-link">
+                    @item.Title
+                </NavLink>
+            }
+        </div>
+
+        <button type="button" class="admin-btn small secondary admin-topbar-logout" @onclick="Logout">
+            Wyloguj
+        </button>
+
+    </div>
+</nav>
+
+@code {
+    private sealed record Section(string Href, string Title, NavLinkMatch Match = NavLinkMatch.Prefix);
+
+    private static readonly Section[] Sections =
+    {
+        new("/admin", "Słowniki", NavLinkMatch.All),
+        new("/admin/plants", "Rośliny"),
+        new("/admin/submissions", "Zgłoszenia roślin"),
+        new("/admin/products", "Przepisy"),
+        new("/admin/product-submissions", "Zgłoszenia przepisów"),
+    };
+
+    private void Logout()
+    {
+        Auth.Logout();
+        Nav.NavigateTo("/admin/login");
+    }
+}

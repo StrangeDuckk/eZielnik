@@ -1,0 +1,257 @@
+@page "/plants"
+
+@using System.Globalization
+@using HerbRecognition_Web.Communication.DTOs
+@using HerbRecognition_Web.Communication.DTOs.Plants
+@using HerbRecognition_Web.Communication.Services
+@using HerbRecognition_Web.Communication.Services.API
+@using HerbRecognition_Web.Communication.Services.Auth
+@using HerbRecognition_Web.Communication.Services.Helpers
+@using HerbRecognition_Web.Communication.Services.State
+@using HerbRecognition_Web.Components.Shared
+@using HerbRecognition_Web.Components.Shared.Cards
+@using HerbRecognition_Web.Components.Shared.Search
+
+@inject PlantApiService PlantApiService
+@inject AdminAuthService Auth
+@inject PendingPictureService PendingPictures
+
+<PageTitle>Wszystkie rośliny</PageTitle>
+
+<div class="plants-page">
+
+    <section class="plants-header">
+        <div>
+            <span class="section-label">eZielnik</span>
+
+            <h1>Wszystkie rośliny</h1>
+
+            <p>Odkrywaj rośliny znajdujące się w bazie eZielnika.</p>
+
+            <SearchBar />
+
+            <div class="library-filter">
+                <label class="switch-label">
+                    <input type="checkbox"
+                           class="switch-input"
+                           @bind="showPending"
+                           @bind:after="OnShowPendingChangedAsync" />
+                    <span class="switch-slider"></span>
+                    <span>Pokaż też rośliny czekające na weryfikację</span>
+                </label>
+
+                @if (showPending && isLoadingPending)
+                {
+                    <span class="library-filter-note">Ładowanie zgłoszeń...</span>
+                }
+                else if (showPending && pendingError is not null)
+                {
+                    <span class="library-filter-note error">@pendingError</span>
+                }
+                else if (showPending)
+                {
+                    <span class="library-filter-note">Niezweryfikowane: @pendingPlants.Count</span>
+                }
+            </div>
+        </div>
+    </section>
+
+    @if (!isLoading && string.IsNullOrEmpty(errorMessage) && BaseCards.Any())
+    {
+        <LibraryFilters ActiveCount="ActiveFilterCount"
+                        OnClear="ClearFilters"
+                        Summary="@($"Rośliny: {Cards.Count()} z {BaseCards.Count()}")">
+            <div class="lib-filter-grid">
+                <FilterSelect Label="Typ (drzewo, zioło, grzyb…)" Options="typeOptions" @bind-Value="filterType" />
+                <FilterSelect Label="Występowanie" Options="occuranceOptions" @bind-Value="filterOccurance" />
+                <FilterSelect Label="Miesiąc zbioru" Options="monthOptions" @bind-Value="filterMonth" />
+                <FilterSelect Label="Trujące / bezpieczne" Options="LibraryFilter.PoisonOptions" @bind-Value="filterPoison" />
+            </div>
+        </LibraryFilters>
+    }
+
+
+    @if (isLoading)
+    {
+        <div class="plants-status">
+            <div class="loading-spinner"></div>
+            <p>Ładowanie roślin...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="plants-error">
+            <h2>Nie udało się pobrać roślin</h2>
+            <p>@errorMessage</p>
+            <button @onclick="LoadPlantsAsync">Spróbuj ponownie</button>
+        </div>
+    }
+    else if (!BaseCards.Any())
+    {
+        <div class="plants-status">
+            <h2>Brak roślin</h2>
+            <p>Baza nie zawiera jeszcze żadnych roślin.</p>
+        </div>
+    }
+    else if (!Cards.Any())
+    {
+        <div class="plants-status">
+            <h2>Żadna roślina nie pasuje do filtrów</h2>
+            <p>Zmień albo wyczyść filtry@(showPending ? "" : " – możesz też włączyć rośliny czekające na weryfikację").</p>
+            <p><button type="button" class="lib-filters-clear" @onclick="ClearFilters">Wyczyść filtry</button></p>
+            <p>Nie ma rośliny, której szukasz? Możesz zgłosić ją za pomocą formularza.</p>
+            <a href="/plant-form" class="plant-form-button">Przejdź do formularza <span>→</span></a>
+        </div>
+    }
+    else
+    {
+        <section class="plants-grid">
+
+            @foreach (var card in Cards)
+            {
+                <PlantCard @key="(card.IsPending, card.Id)" Item="card" ShowEdit="Auth.IsLoggedIn" />
+            }
+
+            <div class="plant-card-content">
+                <p>Nie ma rośliny, której szukasz? Możesz zgłosić ją za pomocą formularza.</p>
+                <a href="/plant-form" class="plant-form-button">Przejdź do formularza <span>→</span></a>
+            </div>
+
+        </section>
+    }
+
+</div>
+
+
+@code {
+
+    private List<GetPreviewPlantDTO> plants = new();
+    private List<PendingPlantPreviewDTO> pendingPlants = new();
+
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    // zgłoszenia widoczne od razu – przełącznik pozwala je ukryć
+    private bool showPending = true;
+    private bool pendingLoaded;
+
+    // admin: Id zgłoszenia -> miniatura pierwszego zdjęcia
+    private Dictionary<int, string> pendingThumbnails = new();
+    private bool isLoadingPending;
+    private string? pendingError;
+
+    private static readonly CultureInfo Polish = new("pl-PL");
+
+    private static readonly StringComparer PolishOrder =
+        StringComparer.Create(Polish, ignoreCase: true);
+
+    // ----- filtry (null = wyłączony) -----
+    private string? filterType;
+    private string? filterOccurance;
+    private string? filterMonth;
+    private string? filterPoison;
+
+    private List<FilterSelect.Option> typeOptions = new();
+    private List<FilterSelect.Option> occuranceOptions = new();
+    private List<FilterSelect.Option> monthOptions = new();
+
+    private int ActiveFilterCount =>
+        new[] { filterType, filterOccurance, filterMonth, filterPoison }.Count(f => f is not null);
+
+    // zatwierdzone + (opcjonalnie) zgłoszenia – zanim zadziałają filtry.
+    // Zgłoszenia publicznie bez zdjęć (nie były sprawdzone); admin widzi miniaturę pierwszego zdjęcia.
+    private IEnumerable<PlantCardItem> BaseCards =>
+        plants.Select(p => new PlantCardItem(
+                p.Id, p.PolishName, p.LatinName,
+                p.PlantTypeDTO?.Name, p.MonthOfHarvestName,
+                p.Occurance?.Occurance,
+                LibraryFilter.IsPoisonous(p.PoisonabilityDescription),
+                SafeUrl.Image(p.MainThumbnailUrl), IsPending: false))
+            .Concat(showPending
+                ? pendingPlants.Select(p => new PlantCardItem(
+                    p.Id, p.PolishName, p.LatinName,
+                    p.PlantTypeName, p.MonthOfHarvestName,
+                    p.OccuranceName,
+                    LibraryFilter.IsPoisonous(p.PoisonabilityDescription),
+                    ThumbnailUrl: pendingThumbnails.GetValueOrDefault(p.Id), IsPending: true))
+                : Enumerable.Empty<PlantCardItem>());
+
+    // po filtrach, posortowane po nazwie polskiej
+    private IEnumerable<PlantCardItem> Cards =>
+        BaseCards
+            .Where(c => LibraryFilter.Is(filterType, c.PlantTypeName)
+                        && LibraryFilter.Is(filterOccurance, c.OccuranceName)
+                        && LibraryFilter.Is(filterMonth, c.MonthOfHarvestName)
+                        && LibraryFilter.MatchesPoison(filterPoison, c.IsPoisonous))
+            .OrderBy(c => c.PolishName, PolishOrder);
+
+    private void RebuildOptions()
+    {
+        var cards = BaseCards.ToList();
+
+        typeOptions = LibraryFilter.Options(cards, c => c.PlantTypeName);
+        occuranceOptions = LibraryFilter.Options(cards, c => c.OccuranceName);
+        monthOptions = LibraryFilter.Options(cards, c => c.MonthOfHarvestName, LibraryFilter.MonthOrder);
+    }
+
+    private void ClearFilters() =>
+        filterType = filterOccurance = filterMonth = filterPoison = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlantsAsync();
+        await OnShowPendingChangedAsync();   // przełącznik jest domyślnie włączony
+    }
+
+    private async Task LoadPlantsAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            plants = await PlantApiService.GetAllPlantsAsync();
+            RebuildOptions();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Błąd pobierania roślin: {ex}");
+            errorMessage = "Wystąpił problem podczas komunikacji z API.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // zgłoszenia pobieramy raz – przy starcie strony (przełącznik domyślnie włączony)
+    private async Task OnShowPendingChangedAsync()
+    {
+        if (!showPending || pendingLoaded)
+        {
+            RebuildOptions();
+            return;
+        }
+
+        isLoadingPending = true;
+        pendingError = null;
+
+        try
+        {
+            pendingPlants = await PlantApiService.GetPendingPlantsAsync();
+            pendingThumbnails = await PendingPictures.PlantSubmissionThumbnailsAsync();
+            pendingLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Błąd pobierania zgłoszeń: {ex}");
+            pendingError = "Nie udało się pobrać niezweryfikowanych roślin.";
+        }
+        finally
+        {
+            isLoadingPending = false;
+            RebuildOptions();
+        }
+    }
+
+}

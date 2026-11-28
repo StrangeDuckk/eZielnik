@@ -1,5 +1,5 @@
 using HerbRecognition_APIs.Pictures;
-using HerbRecognition_APIs.Services;
+using HerbRecognition_APIs.Services.Pictures;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

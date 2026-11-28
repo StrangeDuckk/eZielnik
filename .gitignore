@@ -430,6 +430,7 @@ LABY
 *.dump
 *.backup
 backups/
+*/pgdump_command.txt
 
 #folder ze zdjeciami
 /pictures/

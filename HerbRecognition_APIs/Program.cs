@@ -1,6 +1,10 @@
 using HerbRecognition_APIs.Models;
 using HerbRecognition_APIs.Pictures;
-using HerbRecognition_APIs.Services;
+using HerbRecognition_APIs.Services.Pictures;
+using HerbRecognition_APIs.Services.Plants;
+using HerbRecognition_APIs.Services.Products;
+using HerbRecognition_APIs.Services.Recognition;
+using HerbRecognition_APIs.Services.Submissions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -148,7 +152,7 @@ builder.Services.AddProblemDetails();   // błędy 500 bez szczegółów technic
 builder.Services.AddDbContext<HerbRecognitionDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<IDbService, DbService>();
+builder.Services.AddScoped<IPlantService, PlantService>();
 builder.Services.AddScoped<ISubmissionService, SubmissionService>();
 builder.Services.AddScoped<IPlantSearchService, PlantSearchService>();
 builder.Services.AddScoped<IProductService, ProductService>();
