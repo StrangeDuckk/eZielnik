@@ -11,41 +11,11 @@ namespace HerbRecognition_Web.Communication.Services.Helpers
         private static readonly StringComparer PolishOrder = StringComparer.Create(Polish, ignoreCase: true);
 
         /// <summary>
-        /// Czy opis objawów choroby zawiera wpisany objaw – bez wielkości liter i polskich znaków,
-        /// także w innej formie słowa ("kaszlu" ~ "kaszel"). Ta sama zasada co w API (ProductSearchService).
+        /// Czy opis objawów choroby pasuje do wpisanego objawu – FuzzyText: bez wielkości liter
+        /// i polskich znaków, z literówkami i odmianą ("kaszlu" ~ "kaszel"). Tak samo jak w API.
         /// </summary>
-        public static bool SymptomMatches(string? symptoms, string symptom)
-        {
-            if (string.IsNullOrWhiteSpace(symptoms) || string.IsNullOrWhiteSpace(symptom)) return false;
-
-            if (Polish.CompareInfo.IndexOf(symptoms, symptom.Trim(),
-                    CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
-                return true;
-
-            var textWords = Words(symptoms);
-            var wanted = Words(symptom).Where(w => w.Length >= 3).ToList();
-
-            return wanted.Count > 0 && wanted.All(w => textWords.Any(t => SameStem(t, w)));
-        }
-
-        private static List<string> Words(string text)
-        {
-            var lower = text.ToLowerInvariant().Replace('ł', 'l').Normalize(System.Text.NormalizationForm.FormD);
-            var clean = new string(lower.Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray());
-            return clean.Split([' ', ',', ';', '.', '-', '/', '(', ')'], StringSplitOptions.RemoveEmptyEntries).ToList();
-        }
-
-        // wspólny początek: co najmniej 4 litery i 60% krótszego słowa
-        private static bool SameStem(string a, string b)
-        {
-            var shorter = Math.Min(a.Length, b.Length);
-            if (shorter < 4) return a == b;
-
-            var common = 0;
-            while (common < shorter && a[common] == b[common]) common++;
-
-            return common >= 4 && common >= shorter * 0.6;
-        }
+        public static bool SymptomMatches(string? symptoms, string symptom) =>
+            FuzzyText.MatchesAnyForm(symptoms, symptom);
 
         /// <summary>
         /// Opcje listy z wartości kafelków: każda wartość raz, z liczbą kafelków, alfabetycznie.

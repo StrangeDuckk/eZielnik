@@ -1,6 +1,7 @@
 @using System.Globalization
 @using HerbRecognition_Web.Communication.DTOs
 @using HerbRecognition_Web.Communication.DTOs.Products
+@using HerbRecognition_Web.Communication.Services.Helpers
 
 @*
     Wybór wielu wpisów ze słownika + propozycje nowych wartości.
@@ -154,11 +155,16 @@
             var text = Trimmed;
             if (text.Length == 0) return Enumerable.Empty<DictionaryEntry>();
 
+            // FuzzyText: "przezięnienie" ~ "Przeziębienie", "kaszlu" ~ choroba z objawem "kaszel"
+            var normalized = FuzzyText.Normalize(text);
+
             return Entries
                 .Where(e => !SelectedIds.Contains(e.Id))
-                .Where(e => Contains(e.Name, text) || Contains(e.Description, text))
-                .OrderByDescending(e => e.Name.StartsWith(text, true, Polish))
-                .ThenBy(e => e.Name, StringComparer.Create(Polish, true))
+                .Select(e => (Entry: e, Rank: Rank(e, normalized, text)))
+                .Where(x => x.Rank < NoMatch)
+                .OrderBy(x => x.Rank)
+                .ThenBy(x => x.Entry.Name, StringComparer.Create(Polish, true))
+                .Select(x => x.Entry)
                 .Take(8);
         }
     }
@@ -238,8 +244,22 @@
         isOpen = false;
     }
 
-    private static bool Contains(string? source, string text) =>
-        source is not null && Polish.CompareInfo.IndexOf(source, text, CompareOptions.IgnoreCase) >= 0;
+    private const int NoMatch = 5;
+
+    /// <summary>
+    /// Kolejność podpowiedzi: najpierw nazwy zaczynające się od wpisanego tekstu, potem zawierające go,
+    /// potem podobne (literówka, inna forma słowa), na końcu pasujące tylko opisem (np. objawem choroby).
+    /// </summary>
+    private static int Rank(DictionaryEntry entry, string normalizedQuery, string query)
+    {
+        var name = FuzzyText.Normalize(entry.Name);
+
+        if (name.StartsWith(normalizedQuery)) return 0;
+        if (name.Contains(normalizedQuery)) return 1;
+        if (FuzzyText.MatchesAnyForm(entry.Name, query)) return 2;
+        if (FuzzyText.MatchesAnyForm(entry.Description, query)) return 3;
+        return NoMatch;
+    }
 
     private static bool Same(string a, string b) =>
         string.Equals(a.Trim(), b.Trim(), StringComparison.CurrentCultureIgnoreCase);

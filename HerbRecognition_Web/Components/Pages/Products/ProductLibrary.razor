@@ -388,6 +388,7 @@
         }
     }
 
+    /// <summary>FuzzyText: bez polskich znaków, z literówkami i odmianą ("syropy z miety" ~ "Syrop z mięty").</summary>
     private static bool Has(string? source, string text) =>
-        source is not null && Polish.CompareInfo.IndexOf(source, text, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+        FuzzyText.MatchesAnyForm(source, text);
 }

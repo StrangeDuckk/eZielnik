@@ -54,6 +54,43 @@ namespace HerbRecognition_APIs.Services.Helpers
         }
 
         /// <summary>
+        /// Jak IsSimilar, ale dopuszcza też inną formę tego samego słowa (polską odmianę):
+        /// "kaszlu" ~ "kaszel", "gorączki" ~ "gorączka", "przeziebienia" ~ "Przeziębienie".
+        /// Używane w wyszukiwaniu przepisów (choroby, objawy, właściwości, substancje).
+        /// </summary>
+        public static bool MatchesAnyForm(string? text, string? search)
+        {
+            if (IsSimilar(text, search)) return true;
+
+            var t = Normalize(text);
+            var q = Normalize(search);
+            if (t.Length == 0 || q.Length == 0) return false;
+
+            var textWords = Words(t);
+            var queryWords = Words(q).Where(w => w.Length >= 3).ToArray();
+            if (queryWords.Length == 0) return false;
+
+            return queryWords.All(qw => textWords.Any(tw => WordMatches(tw, qw) || SameStem(tw, qw)));
+        }
+
+        /// <summary>
+        /// Wspólny początek słowa (temat): co najmniej 4 litery i 60% krótszego słowa,
+        /// a reszta (końcówka) różni się najwyżej o 3 litery.
+        /// </summary>
+        private static bool SameStem(string a, string b)
+        {
+            var shorter = Math.Min(a.Length, b.Length);
+            if (shorter < 4) return false;
+
+            var common = 0;
+            while (common < shorter && a[common] == b[common]) common++;
+
+            return common >= 4
+                   && common >= shorter * 0.6
+                   && Math.Max(a.Length, b.Length) - common <= 3;
+        }
+
+        /// <summary>
         /// Luźniejsze porównanie dla opisów: wystarczy, że pasuje co najmniej
         /// połowa (minShare) znaczących słów frazy.
         /// </summary>

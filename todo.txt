@@ -3,11 +3,12 @@
 	-  domek ma sie pojawic tez przy ezielniku web
 	- na gorze przepisy maja sie zmienic we wszystkie przepisy
 
+- wypelnienie formularza do dodania nowej rosliny zdjeciem
+
 - poprawic read me
 
 ------------------------------------- jesli starczy czasu: -------------------------
 - testy jednostkowe bazy i api
-- wypelnienie formularza do dodania zdjeciem
 
 ---------------------------------------------------------------------------------------
 logowanie do postgresa na serwerze: psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"

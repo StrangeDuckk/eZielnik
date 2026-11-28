@@ -199,7 +199,7 @@ namespace HerbRecognition_APIs.Services.Products
 
         /// <summary>
         /// Dla każdego objawu – choroby, które mają go w opisie objawów (albo w nazwie).
-        /// Porównanie bez polskich znaków i z tolerancją literówek ("kaszl" ~ "kaszel").
+        /// FuzzyText: bez polskich znaków, z literówkami i odmianą ("kaszlu" ~ "kaszel").
         /// Objaw bez żadnej pasującej choroby też jest liczony – wtedy nic do niego nie pasuje.
         /// </summary>
         private async Task<List<SymptomDiseases>> MatchSymptomsAsync(List<string>? symptoms)
@@ -216,7 +216,7 @@ namespace HerbRecognition_APIs.Services.Products
                 .Select(symptom =>
                 {
                     var matching = diseases
-                        .Where(d => SymptomMatches(d.Symptoms, symptom) || SymptomMatches(d.Name, symptom))
+                        .Where(d => FuzzyText.MatchesAnyForm(d.Symptoms, symptom) || FuzzyText.MatchesAnyForm(d.Name, symptom))
                         .OrderBy(d => d.Name)
                         .ToList();
 
@@ -226,38 +226,6 @@ namespace HerbRecognition_APIs.Services.Products
                         matching.Select(d => d.Name).ToList());
                 })
                 .ToList();
-        }
-
-        /// <summary>
-        /// Objaw pasuje do opisu choroby: dokładnie / z literówką (FuzzyText) albo przez wspólny początek
-        /// słowa, bo polskie słowa się odmieniają: "kaszlu" ~ "kaszel", "gorączki" ~ "gorączka".
-        /// </summary>
-        private static bool SymptomMatches(string? text, string symptom)
-        {
-            if (FuzzyText.IsSimilar(text, symptom)) return true;
-
-            var textWords = SplitWords(text);
-            var symptomWords = SplitWords(symptom).Where(w => w.Length >= 3).ToList();
-            if (symptomWords.Count == 0) return false;
-
-            return symptomWords.All(sw => textWords.Any(tw => SameStem(tw, sw)));
-        }
-
-        private static List<string> SplitWords(string? text) =>
-            FuzzyText.Normalize(text)
-                .Split([' ', ',', ';', '.', '-', '/', '(', ')'], StringSplitOptions.RemoveEmptyEntries)
-                .ToList();
-
-        // wspólny początek: co najmniej 4 litery i 60% krótszego słowa
-        private static bool SameStem(string a, string b)
-        {
-            var shorter = Math.Min(a.Length, b.Length);
-            if (shorter < 4) return a == b;
-
-            var common = 0;
-            while (common < shorter && a[common] == b[common]) common++;
-
-            return common >= 4 && common >= shorter * 0.6;
         }
 
         private static void DictionaryField(Score s, int? wanted, int actual)
