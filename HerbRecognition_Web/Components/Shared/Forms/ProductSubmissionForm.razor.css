@@ -404,3 +404,33 @@
         width: 100%;
     }
 }
+
+
+/* ---------- wyszukiwanie: podgląd objaw -> choroby ---------- */
+
+.symptom-preview {
+    margin: 2px 0 0;
+    color: #44584a;
+    font-size: var(--fs-sm);
+}
+
+    .symptom-preview span {
+        color: #1d2b21;
+        font-weight: 600;
+    }
+
+    .symptom-preview em {
+        color: #8a958d;
+    }
+
+:root[data-theme="dark"] .symptom-preview {
+    color: var(--d-text-2);
+}
+
+    :root[data-theme="dark"] .symptom-preview span {
+        color: var(--d-text);
+    }
+
+    :root[data-theme="dark"] .symptom-preview em {
+        color: var(--d-muted);
+    }

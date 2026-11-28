@@ -14,6 +14,9 @@ namespace HerbRecognition_Web.Communication.DTOs.Products
         public List<int>? AdministrationRouteIds { get; set; }
         public List<int>? ExcludeContraindicationIds { get; set; }
 
+        /// <summary>Objawy, np. "kaszel" – pasują przepisy na choroby z takim objawem.</summary>
+        public List<string>? Symptoms { get; set; }
+
         public int MinMatchPercent { get; set; }
         public bool IncludePending { get; set; } = true;
     }
@@ -31,5 +34,14 @@ namespace HerbRecognition_Web.Communication.DTOs.Products
         public int MinMatchPercent { get; set; }
         public int CheckedCount { get; set; }
         public List<ProductSearchResultDTO> Results { get; set; } = new();
+
+        /// <summary>Objaw -> choroby, które go mają (pokazywane nad wynikami).</summary>
+        public List<SymptomMatchDTO> SymptomMatches { get; set; } = new();
+    }
+
+    public class SymptomMatchDTO
+    {
+        public string Symptom { get; set; } = "";
+        public List<string> Diseases { get; set; } = new();
     }
 }

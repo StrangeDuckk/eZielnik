@@ -7,35 +7,31 @@
     max-width: 1100px;
 }
 
-/* ---------- przyciski ---------- */
+/* ---------- przyciski: jak na stronie głównej (primary-button / secondary-button) ---------- */
 
 .rc-button {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 0 22px;
-    border: 1px solid #cfdacf;
-    border-radius: 999px;
-    background: #ffffff;
-    color: #2f5238;
+    gap: 10px;
+    padding: 14px 22px;
+    border: 1px solid #cbd5ca;
+    border-radius: 8px;
+    background: transparent;
+    color: #315c3e;
     font-size: var(--fs-base);
-    font-weight: 700;
+    font-weight: 600;
+    line-height: 1.2;
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     overflow: hidden;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
     .rc-button:hover {
-        border-color: #9fb7a4;
-        background: #f3f6f2;
-    }
-
-    .rc-button:active {
-        transform: scale(0.98);
+        background: #e9eee8;
     }
 
     .rc-button.is-primary {
@@ -45,8 +41,20 @@
     }
 
         .rc-button.is-primary:hover {
-            background: #284d33;
+            background: #264c32;
+            transform: translateY(-2px);
         }
+
+.rc-button-icon {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
     .rc-button:disabled,
     .rc-button.is-disabled {
@@ -705,7 +713,7 @@ a.rc-vote-name:hover {
     }
 
     .rc-button {
-        min-height: 50px;
+        white-space: normal;
     }
 
     .rc-preview {
@@ -843,12 +851,12 @@ a.rc-vote-name:hover {
 
 :root[data-theme="dark"] .rc-button {
     border-color: var(--d-border-strong);
-    background: var(--d-surface-2);
-    color: var(--d-text);
+    background: transparent;
+    color: var(--d-accent);
 }
 
     :root[data-theme="dark"] .rc-button:hover {
-        background: var(--d-soft);
+        background: var(--d-surface-2);
     }
 
     :root[data-theme="dark"] .rc-button.is-primary {
@@ -856,6 +864,10 @@ a.rc-vote-name:hover {
         background: var(--d-accent-strong);
         color: #ffffff;
     }
+
+        :root[data-theme="dark"] .rc-button.is-primary:hover {
+            background: #4a9a6c;
+        }
 
 :root[data-theme="dark"] .rc-link-button,
 :root[data-theme="dark"] .rc-vote-score,

@@ -87,6 +87,26 @@
                 próg @response.MinMatchPercent%
             </p>
 
+            @if (response.SymptomMatches.Count > 0)
+            {
+                <ul class="prs-symptoms">
+                    @foreach (var match in response.SymptomMatches)
+                    {
+                        <li>
+                            <strong>„@match.Symptom”</strong>
+                            @if (match.Diseases.Count == 0)
+                            {
+                                <span>– żadna choroba w bazie nie ma takiego objawu</span>
+                            }
+                            else
+                            {
+                                <span>to objaw: @string.Join(", ", match.Diseases)</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+
             @if (response.CriteriaCount == 0)
             {
                 <div class="prod-status">

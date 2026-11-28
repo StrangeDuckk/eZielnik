@@ -31,6 +31,12 @@ namespace HerbRecognition_APIs.DTOs.Search
         /// <summary>Filtr, nie procent: przepisy z którymkolwiek z tych przeciwwskazań są pomijane.</summary>
         public List<int>? ExcludeContraindicationIds { get; set; }
 
+        /// <summary>
+        /// Objawy, np. "kaszel", "ból gardła" (waga 3 za każdy objaw). Przepis pasuje, jeśli działa
+        /// na którąkolwiek chorobę z takim objawem (kolumna disease.symptoms albo nazwa choroby).
+        /// </summary>
+        public List<string>? Symptoms { get; set; }
+
         // ----- ustawienia wyszukiwania -----
         [Range(0, 100)]
         public int MinMatchPercent { get; set; }
@@ -51,5 +57,14 @@ namespace HerbRecognition_APIs.DTOs.Search
         public int MinMatchPercent { get; set; }
         public int CheckedCount { get; set; }
         public List<ProductSearchResultDTO> Results { get; set; } = new();
+
+        /// <summary>Jakie choroby odpowiadają wpisanym objawom (strona pokazuje to nad wynikami).</summary>
+        public List<SymptomMatchDTO> SymptomMatches { get; set; } = new();
+    }
+
+    public class SymptomMatchDTO
+    {
+        public string Symptom { get; set; } = "";
+        public List<string> Diseases { get; set; } = new();
     }
 }

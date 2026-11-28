@@ -324,6 +324,32 @@ a {
         outline-offset: 3px;
     }
 
+/* pola Tak/Nie pod polami sekcji (formularz rośliny i przepisu) – wspólne, bo leżą w komponencie YesNoField */
+.submission-form .submission-toggles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px dashed #e0e6df;
+}
+
+    .submission-form .submission-toggles > * {
+        min-width: 0;
+    }
+
+@media (max-width: 760px) {
+    .submission-form .submission-toggles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .submission-form .submission-toggles {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* przełączniki sekcji (Czy posiada liście? itd.) */
 .submission-section-toggle {
     margin: 8px 0;
@@ -2280,6 +2306,33 @@ a.admin-btn {
         color: #c0392b;
     }
 
+/* biblioteka przepisów: "„kaszel” to objaw – pokazujemy też przepisy na: …" */
+.prod-symptom-hint {
+    margin: 14px 0 0;
+    padding: 10px 14px;
+    border: 1px solid #cfe0d3;
+    border-left: 4px solid #315c3e;
+    border-radius: 10px;
+    background: #f1f7f2;
+    color: #44584a;
+    font-size: var(--fs-sm);
+}
+
+    .prod-symptom-hint strong {
+        color: #1d2b21;
+    }
+
+:root[data-theme="dark"] .prod-symptom-hint {
+    border-color: var(--d-border);
+    border-left-color: var(--d-accent-strong);
+    background: var(--d-accent-soft);
+    color: var(--d-text-2);
+}
+
+    :root[data-theme="dark"] .prod-symptom-hint strong {
+        color: var(--d-text);
+    }
+
 .prod-count {
     margin: 0 0 16px;
 }
@@ -2343,10 +2396,17 @@ a.admin-btn {
 
 /* ---------- siatka i kafelek ---------- */
 
+/* ta sama siatka co w bibliotece roślin (.plants-grid): 3 kolumny, 2 na tablecie, 1–2 na telefonie */
 .prod-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
+}
+
+@media (max-width: 950px) {
+    .prod-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .prod-card {

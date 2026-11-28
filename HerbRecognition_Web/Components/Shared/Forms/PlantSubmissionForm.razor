@@ -133,7 +133,7 @@ else
                     </div>
 
                     <div class="submission-field">
-                        <label>Miesiąc zbioru</label>
+                        <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru rośliny – miesiąc, od którego można ją zbierać." /></label>
                         <InputSelect @bind-Value="form.MonthOfHarvestId">
                             <option value="">@MonthEmptyText</option>
                             @foreach (var m in months)
@@ -167,7 +167,7 @@ else
                     {
                         <div class="submission-grid">
                             <div class="submission-field @FieldError(Bad(form.CreateStalkDTO!.StalkShapeId <= 0))">
-                                <label>Kształt@(Req)</label>
+                                <label>Kształt@(Req) <InfoTip Text="Kształt w przekroju – jak wygląda łodyga (pień, trzon) po przecięciu w poprzek, np. okrągła albo kwadratowa jak u mięty." /></label>
                                 <InputSelect @bind-Value="form.CreateStalkDTO!.StalkShapeId">
                                     <option value="0">Wybierz kształt</option>
                                     @foreach (var x in shapes)
@@ -197,7 +197,7 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Miesiąc zbioru</label>
+                                <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru tej części – miesiąc, od którego można ją zbierać." /></label>
                                 <InputSelect @bind-Value="form.CreateStalkDTO!.StalkMonthOfHarvestId">
                                     <option value="">@MonthEmptyText</option>
                                     @foreach (var m in months)
@@ -243,7 +243,7 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Miesiąc zbioru</label>
+                                <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru tej części – miesiąc, od którego można ją zbierać." /></label>
                                 <InputSelect @bind-Value="form.CreateSapDTO!.SapMonthOfHarvestId">
                                     <option value="">@MonthEmptyText</option>
                                     @foreach (var m in months)
@@ -314,7 +314,7 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Miesiąc zbioru</label>
+                                <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru tej części – miesiąc, od którego można ją zbierać." /></label>
                                 <InputSelect @bind-Value="form.CreateRootDTO!.RootMonthOfHarvestId">
                                     <option value="">@MonthEmptyText</option>
                                     @foreach (var m in months)
@@ -396,7 +396,7 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Miesiąc zbioru</label>
+                                <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru tej części – miesiąc, od którego można ją zbierać." /></label>
                                 <InputSelect @bind-Value="form.CreateHatDTO!.HatMonthOfHarvestId">
                                     <option value="">@MonthEmptyText</option>
                                     @foreach (var m in months)
@@ -438,7 +438,7 @@ else
                     {
                         <div class="submission-grid">
                             <div class="submission-field @FieldError(Bad(form.CreateLeafDTO!.LeafShapeId <= 0))">
-                                <label>Kształt@(Req)</label>
+                                <label>Kształt@(Req) <InfoTip Text="Kształt pojedynczego liścia (blaszki liściowej), a nie całej gałązki czy rośliny." /></label>
                                 <InputSelect @bind-Value="form.CreateLeafDTO!.LeafShapeId">
                                     <option value="0">Wybierz kształt</option>
                                     @foreach (var x in shapes)
@@ -491,12 +491,12 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Długość liścia (cm)@(Req)</label>
+                                <label>Długość liścia (cm)@(Req) <InfoTip Text="Średnia długość liścia – zmierz kilka typowych, dorosłych liści i podaj przybliżoną wartość." /></label>
                                 <InputNumber @bind-Value="form.CreateLeafDTO!.LeafLength" min="0.1" />
                             </div>
 
                             <div class="submission-field">
-                                <label>Miesiąc zbioru</label>
+                                <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru tej części – miesiąc, od którego można ją zbierać." /></label>
                                 <InputSelect @bind-Value="form.CreateLeafDTO!.LeafMonthOfHarvestId">
                                     <option value="">@MonthEmptyText</option>
                                     @foreach (var m in months)
@@ -549,7 +549,7 @@ else
                             </div>
 
                             <div class="submission-field @FieldError(Bad(form.CreateFlowerDTO!.FlowerShapeId <= 0))">
-                                <label>Kształt@(Req)</label>
+                                <label>Kształt@(Req) <InfoTip Text="Kształt całego kwiatu (albo kwiatostanu), a nie pojedynczych płatków." /></label>
                                 <InputSelect @bind-Value="form.CreateFlowerDTO!.FlowerShapeId">
                                     <option value="0">Wybierz kształt</option>
                                     @foreach (var x in shapes)
@@ -561,7 +561,7 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Smak</label>
+                                <label>Smak <InfoTip Text="Smak kwiatu albo charakter jego zapachu – np. słodki, miętowy, cytrusowy." /></label>
                                 <InputSelect @bind-Value="form.CreateFlowerDTO!.FlowerFlavourId">
                                     <option value="">Nie wiem / brak informacji</option>
                                     @foreach (var x in flavours)
@@ -595,7 +595,7 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Miesiąc zbioru</label>
+                                <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru tej części – miesiąc, od którego można ją zbierać." /></label>
                                 <InputSelect @bind-Value="form.CreateFlowerDTO!.FlowerMonthOfHarvestId">
                                     <option value="">@MonthEmptyText</option>
                                     @foreach (var m in months)
@@ -684,7 +684,7 @@ else
                             </div>
 
                             <div class="submission-field">
-                                <label>Miesiąc zbioru</label>
+                                <label>Miesiąc zbioru <InfoTip Text="Początek sezonu zbioru tej części – miesiąc, od którego można ją zbierać." /></label>
                                 <InputSelect @bind-Value="form.CreateFruitDTO!.FruitMonthOfHarvestId">
                                     <option value="">@MonthEmptyText</option>
                                     @foreach (var m in months)

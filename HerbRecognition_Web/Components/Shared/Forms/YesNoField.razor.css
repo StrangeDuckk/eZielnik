@@ -1,0 +1,123 @@
+/* =====================================================================
+   Pole Tak/Nie w wyszukiwaniu: "Nie wiem / Tak / Nie" jako przełącznik z trzema pozycjami.
+   Ramka taka sama jak zwykłego przełącznika (.switch-label w app.css), żeby oba tryby wyglądały podobnie.
+   ===================================================================== */
+
+.yesno {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    padding: 10px 14px 12px;
+    border: 1px solid #dfe5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    transition: border-color 0.2s ease;
+}
+
+    .yesno:hover {
+        border-color: #39815c;
+    }
+
+.yesno-label {
+    color: #3d4a43;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* tor z trzema przyciskami */
+.yesno-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    margin-top: auto;
+    padding: 3px;
+    border-radius: 999px;
+    background: #eef2ee;
+}
+
+.yesno-option {
+    min-width: 0;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #5f6b65;
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .yesno-option:hover {
+        color: #24372a;
+    }
+
+    .yesno-option:focus-visible {
+        outline: 2px solid #39815c;
+        outline-offset: 1px;
+    }
+
+    /* wybrana pozycja – "gałka" */
+    .yesno-option.is-active {
+        background: #ffffff;
+        color: #24372a;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+        .yesno-option.is-active.is-yes {
+            background: #39815c;
+            color: #ffffff;
+        }
+
+        .yesno-option.is-active.is-no {
+            background: #5f6b65;
+            color: #ffffff;
+        }
+
+
+/* ---------- tryb ciemny ---------- */
+
+:root[data-theme="dark"] .yesno {
+    border-color: var(--d-border);
+    background: var(--d-surface-2);
+}
+
+    :root[data-theme="dark"] .yesno:hover {
+        border-color: var(--d-accent-strong);
+    }
+
+:root[data-theme="dark"] .yesno-label {
+    color: var(--d-text-2);
+}
+
+:root[data-theme="dark"] .yesno-options {
+    background: var(--d-soft);
+}
+
+:root[data-theme="dark"] .yesno-option {
+    color: var(--d-muted);
+}
+
+    :root[data-theme="dark"] .yesno-option:hover {
+        color: var(--d-text);
+    }
+
+    :root[data-theme="dark"] .yesno-option.is-active {
+        background: var(--d-surface);
+        color: var(--d-text);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+        :root[data-theme="dark"] .yesno-option.is-active.is-yes {
+            background: var(--d-accent-strong);
+            color: #ffffff;
+        }
+
+        :root[data-theme="dark"] .yesno-option.is-active.is-no {
+            background: #6b776f;
+            color: #ffffff;
+        }

@@ -55,12 +55,21 @@
                     @* na telefonie otwiera od razu aparat *@
                     <label class="rc-button is-primary rc-camera-only @(isReading ? "is-disabled" : "")">
                         <InputFile OnChange="OnPhotoSelectedAsync" accept="image/*" capture="environment" disabled="@isReading" />
-                        <span aria-hidden="true">📷</span> Zrób zdjęcie
+                        <svg class="rc-button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5Z" />
+                            <circle cx="12" cy="13" r="3.6" />
+                        </svg>
+                        Zrób zdjęcie
                     </label>
 
                     <label class="rc-button @(isReading ? "is-disabled" : "")">
                         <InputFile OnChange="OnPhotoSelectedAsync" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" disabled="@isReading" />
-                        <span aria-hidden="true">🖼️</span> Wybierz z galerii
+                        <svg class="rc-button-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+                            <circle cx="9" cy="10" r="1.8" />
+                            <path d="m4 17 5-5 4 4 2.5-2.5L20 18" />
+                        </svg>
+                        Wybierz z galerii
                     </label>
                 </div>
 

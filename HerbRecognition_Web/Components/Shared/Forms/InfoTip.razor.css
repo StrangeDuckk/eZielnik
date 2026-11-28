@@ -1,0 +1,134 @@
+/* =====================================================================
+   Podpowiedź "i" przy polach formularza.
+   ===================================================================== */
+
+.info-tip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    vertical-align: middle;
+    outline: none;
+    cursor: help;
+}
+
+.info-tip-icon {
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    border: 1px solid #9fb7a4;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #2f6243;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11px;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.info-tip:hover .info-tip-icon,
+.info-tip:focus .info-tip-icon {
+    border-color: #315c3e;
+    background: #315c3e;
+    color: #ffffff;
+}
+
+.info-tip:focus-visible .info-tip-icon {
+    outline: 2px solid #315c3e;
+    outline-offset: 2px;
+}
+
+/* dymek nad ikonką */
+.info-tip-bubble {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    z-index: 20;
+    width: max-content;
+    max-width: min(260px, 70vw);
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #24372a;
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(29, 43, 33, 0.22);
+    font-size: var(--fs-xs);
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+    /* strzałka */
+    .info-tip-bubble::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        border: 6px solid transparent;
+        border-top-color: #24372a;
+        transform: translateX(-50%);
+    }
+
+.info-tip:hover .info-tip-bubble,
+.info-tip:focus .info-tip-bubble {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* telefon: dymek od lewej krawędzi ikonki, żeby nie wychodził poza ekran */
+@media (max-width: 640px) {
+    .info-tip-bubble {
+        left: -12px;
+        transform: translate(0, 4px);
+    }
+
+        .info-tip-bubble::after {
+            left: 17px;
+            transform: none;
+        }
+
+    .info-tip:hover .info-tip-bubble,
+    .info-tip:focus .info-tip-bubble {
+        transform: translate(0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .info-tip-bubble {
+        transition: none;
+    }
+}
+
+/* ---------- tryb ciemny ---------- */
+
+:root[data-theme="dark"] .info-tip-icon {
+    border-color: var(--d-border-strong);
+    background: var(--d-surface-2);
+    color: var(--d-accent);
+}
+
+:root[data-theme="dark"] .info-tip:hover .info-tip-icon,
+:root[data-theme="dark"] .info-tip:focus .info-tip-icon {
+    border-color: var(--d-accent-strong);
+    background: var(--d-accent-strong);
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .info-tip-bubble {
+    background: #e6efe8;
+    color: #1d2b21;
+}
+
+    :root[data-theme="dark"] .info-tip-bubble::after {
+        border-top-color: #e6efe8;
+    }

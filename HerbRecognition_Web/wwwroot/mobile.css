@@ -4,21 +4,70 @@
    Komputer wygląda tak jak dotąd – wszystko poniżej działa do 760 px.
    ===================================================================== */
 
-/* ---------- komputer: bez zmian ---------- */
+/* ---------- komputer ---------- */
 
 .bottom-nav,
-.top-home-link,
-.admin-link-icon,
 .admin-link-short {
     display: none;
 }
 
-/* nazwa + domek (domek tylko na telefonie) */
+/* nazwa + domek (strona główna) – komputer i telefon */
 .brand-group {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
+}
+
+.top-home-link {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #cbd5ca;
+    border-radius: 50%;
+    color: #315c3e;
+    transition: background 0.2s ease, border-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+    .top-home-link svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .top-home-link:hover,
+    .top-home-link.active {
+        border-color: #c9dccd;
+        background: #e3f0e8;
+    }
+
+    .top-home-link:focus-visible {
+        outline: 2px solid #315c3e;
+        outline-offset: 2px;
+    }
+
+/* "Panel admina" – zawsze z kłódką */
+.admin-link {
+    gap: 8px;
+}
+
+.admin-link-icon {
+    display: block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 /* "Rozpoznaj ze zdjęcia" w górnym menu na komputerze – wyróżniony jak pastylka */
@@ -99,39 +148,6 @@
         gap: 8px;
     }
 
-    /* domek obok nazwy – strona główna */
-    .top-home-link {
-        display: grid;
-        flex: 0 0 auto;
-        place-items: center;
-        width: 38px;
-        height: 38px;
-        border: 1px solid #cbd5ca;
-        border-radius: 50%;
-        color: #315c3e;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-        .top-home-link svg {
-            width: 18px;
-            height: 18px;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .top-home-link.active {
-            border-color: #c9dccd;
-            background: #e3f0e8;
-        }
-
-        .top-home-link:focus-visible {
-            outline: 2px solid #315c3e;
-            outline-offset: 2px;
-        }
-
     .brand-icon {
         font-size: 1.35rem;
     }
@@ -172,16 +188,6 @@
         display: inline;
     }
 
-    .admin-link-icon {
-        display: block;
-        width: 16px;
-        height: 16px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
 
     /* ---------- dolny pasek ---------- */
 
@@ -387,16 +393,18 @@
         background: #2f6e4a;
     }
 
-    :root[data-theme="dark"] .top-home-link {
-        border-color: var(--d-border-strong);
-        color: var(--d-accent);
-    }
-
-        :root[data-theme="dark"] .top-home-link.active {
-            border-color: var(--d-border-strong);
-            background: var(--d-accent-soft);
-        }
 }
+
+:root[data-theme="dark"] .top-home-link {
+    border-color: var(--d-border-strong);
+    color: var(--d-accent);
+}
+
+    :root[data-theme="dark"] .top-home-link:hover,
+    :root[data-theme="dark"] .top-home-link.active {
+        border-color: var(--d-border-strong);
+        background: var(--d-accent-soft);
+    }
 
 :root[data-theme="dark"] .main-nav .nav-link-recognize {
     background: var(--d-accent-soft);
@@ -457,8 +465,8 @@
 
     /* przyciski jeden pod drugim, na całą szerokość – łatwo trafić kciukiem */
     .app .main-content .hero-actions {
-        flex-direction: column;
-        align-items: stretch;
+        grid-template-columns: 1fr;
+        max-width: none;
         gap: 10px;
         margin-top: 24px;
     }
@@ -606,11 +614,45 @@
     }
 
 
-    /* ---------- biblioteka przepisów: niższe zdjęcie, gęstsze kafelki ---------- */
+    /* ---------- przepisy: dwie kolumny kafelków – tak jak biblioteka roślin ---------- */
 
     .app .main-content .prod-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+        /* "Nie ma przepisu…" na całą szerokość */
+        .app .main-content .prod-grid > .prod-card-cta {
+            grid-column: 1 / -1;
+            min-height: 0;
+            padding: 20px;
+        }
+
+    .app .main-content .prod-card {
+        border-radius: 14px;
+    }
+
+    /* na małym kafelku: zdjęcie, typ, nazwa i rośliny – choroby i substancje są w filtrach i na stronie przepisu */
+    .app .main-content .prod-card-tags {
+        display: none;
+    }
+
+    .app .main-content .prod-pill {
+        padding: 2px 8px;
+        font-size: var(--fs-2xs);
+        letter-spacing: 0.03em;
+    }
+
+    .app .main-content .prod-card-edit {
+        top: auto;
+        bottom: 8px;
+        right: 8px;
+        padding: 4px 10px;
+        font-size: var(--fs-2xs);
+    }
+
+    .app .main-content .prod-card-line {
+        font-size: var(--fs-xs);
     }
 
     .app .main-content .prod-card:hover {
@@ -618,7 +660,7 @@
     }
 
     .app .main-content .prod-card-media {
-        aspect-ratio: 16 / 9;
+        aspect-ratio: 1 / 1;
         padding: 8px;
     }
 
@@ -627,16 +669,19 @@
     }
 
     .app .main-content .prod-card-pills {
-        top: 10px;
-        left: 10px;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        gap: 4px;
     }
 
     .app .main-content .prod-card-body {
-        padding: 14px 16px 16px;
+        gap: 4px;
+        padding: 10px 12px 12px;
     }
 
         .app .main-content .prod-card-body h3 {
-            font-size: var(--fs-md);
+            font-size: var(--fs-base);
         }
 
     /* wyszukiwarka i przełącznik zgłoszeń jeden pod drugim */

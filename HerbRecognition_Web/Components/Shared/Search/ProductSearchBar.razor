@@ -3,13 +3,13 @@
 @*
     Wyszukiwarka przepisów – wygląd jak SearchBar roślin.
     Otwiera bibliotekę przepisów z wpisanym tekstem: /products?q=...
-    (filtr działa po nazwie, typie, roślinie, chorobie i właściwości).
+    (filtr działa po nazwie, typie, roślinie, chorobie, objawie choroby i właściwości).
 *@
 
 <div class="search-bar-wrap">
     <form class="search-bar" role="search" @onsubmit="Search">
         <input type="search"
-               placeholder="Wyszukaj przepis, roślinę albo dolegliwość..."
+               placeholder="Wyszukaj przepis, roślinę, chorobę albo objaw..."
                aria-label="Wyszukaj przepis"
                maxlength="100"
                @bind="query" @bind:event="oninput" />

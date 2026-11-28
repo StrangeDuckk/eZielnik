@@ -2,6 +2,7 @@
 @using HerbRecognition_Web.Communication.DTOs.Products
 @using HerbRecognition_Web.Communication.Services
 @using HerbRecognition_Web.Communication.Services.API
+@using HerbRecognition_Web.Communication.Services.Helpers
 @using HerbRecognition_Web.Components.Shared
 @using HerbRecognition_Web.Components.Shared.Admin
 @using HerbRecognition_Web.Components.Shared.Cards
@@ -117,7 +118,7 @@ else
                 <p class="section-description">
                     @if (SearchMode)
                     {
-                        <text>Dolegliwości, właściwości lub substancje, których szukasz. Każda wybrana pozycja liczy się osobno.</text>
+                        <text>Objawy, choroby, właściwości lub substancje, których szukasz. Każda pozycja liczy się osobno.</text>
                     }
                     else
                     {
@@ -129,7 +130,36 @@ else
                 </p>
 
                 <div class="product-dict-grid">
-                    @DictionaryField(ProductDictionary.Disease, $"Choroby{Req}", "np. przeziębienie, kaszel",
+                    @if (SearchMode)
+                    {
+                        @* objaw to nie choroba: "kaszel" -> przepisy na przeziębienie, zapalenie oskrzeli… *@
+                        <div class="submission-field submission-field--wide">
+                            <label for="product-symptoms">Objawy</label>
+                            <input id="product-symptoms" type="text" maxlength="300"
+                                   placeholder="np. kaszel, katar, ból gardła"
+                                   @bind="symptomsText" @bind:event="oninput" />
+                            <p class="photo-hint">
+                                Nie znasz nazwy choroby? Wpisz objawy po przecinku – pokażemy przepisy na choroby, które je mają.
+                            </p>
+
+                            @foreach (var (symptom, diseases) in SymptomPreview)
+                            {
+                                <p class="symptom-preview">
+                                    <span>„@symptom”</span>
+                                    @if (diseases.Count == 0)
+                                    {
+                                        <em>brak choroby z takim objawem w bazie</em>
+                                    }
+                                    else
+                                    {
+                                        <text>→ @string.Join(", ", diseases)</text>
+                                    }
+                                </p>
+                            }
+                        </div>
+                    }
+
+                    @DictionaryField(ProductDictionary.Disease, $"Choroby{Req}", SearchMode ? "np. przeziębienie" : "np. przeziębienie, grypa",
                     DiseaseInvalid, "Wskaż przynajmniej jedną chorobę, na którą działa produkt.")
                 @DictionaryField(ProductDictionary.HealthProperty, "Właściwości zdrowotne", "np. przeciwzapalne")
                 @DictionaryField(ProductDictionary.ActiveSubstance, "Substancje czynne", "np. flawonoidy")
@@ -374,6 +404,25 @@ else
     private bool IsBusy => busyAction is not null;
 
     private string Req => SearchMode ? "" : " *";
+
+    // ----- wyszukiwanie: objawy (np. "kaszel, katar") -----
+    private string symptomsText = "";
+
+    private List<string> Symptoms =>
+        symptomsText.Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(s => s.Length >= 3)
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .Take(10)
+            .ToList();
+
+    /// <summary>Podgląd pod polem: objaw -> choroby ze słownika, które go mają (API porównuje jeszcze z literówkami).</summary>
+    private List<(string Symptom, List<string> Diseases)> SymptomPreview =>
+        Symptoms
+            .Select(s => (s, entries.GetValueOrDefault(ProductDictionary.Disease, new())
+                .Where(d => LibraryFilter.SymptomMatches(d.Description, s) || LibraryFilter.SymptomMatches(d.Name, s))
+                .Select(d => d.Name)
+                .ToList()))
+            .ToList();
 
     // ------------------------------------------------------------------
     //  Podświetlanie brakujących pól
@@ -712,7 +761,9 @@ else
         AdministrationRouteIds = OrNull(selected[ProductDictionary.AdministrationRoute]),
 
         // w wyszukiwaniu przeciwwskazania = filtr wykluczający
-        ExcludeContraindicationIds = OrNull(selected[ProductDictionary.Contraindication])
+        ExcludeContraindicationIds = OrNull(selected[ProductDictionary.Contraindication]),
+
+        Symptoms = OrNull(Symptoms)
     };
 
     private static List<T>? OrNull<T>(IEnumerable<T> items)

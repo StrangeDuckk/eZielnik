@@ -1,0 +1,14 @@
+@*
+    Ikonka "i" przy etykiecie pola. Najechanie myszką, fokus z klawiatury albo dotknięcie
+    (na telefonie) pokazuje dymek z podpowiedzią, jak wypełnić pole.
+    w <label> – to <span>, nie przycisk nie przejmuje kliknięcia etykiety.
+*@
+
+<span class="info-tip" tabindex="0" role="note" aria-label="@($"Wskazówka: {Text}")">
+    <span class="info-tip-icon" aria-hidden="true">i</span>
+    <span class="info-tip-bubble" aria-hidden="true">@Text</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+}

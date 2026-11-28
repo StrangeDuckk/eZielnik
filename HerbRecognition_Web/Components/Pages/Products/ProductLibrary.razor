@@ -31,7 +31,7 @@
         <div class="prod-filters">
             <input type="search"
                    class="prod-search"
-                   placeholder="Szukaj: nazwa, roślina albo dolegliwość (np. kaszel)"
+                   placeholder="Szukaj: nazwa, roślina, choroba albo objaw (np. kaszel)"
                    aria-label="Szukaj przepisów"
                    @bind="query" @bind:event="oninput" />
 
@@ -52,6 +52,15 @@
                 <span class="prod-note is-error">@pendingError</span>
             }
         </div>
+
+        @* "kaszel" to objaw, nie choroba – pokazanie chorob pod ktorymi jest objawem *@
+        @if (SymptomDiseases.Count > 0)
+        {
+            <p class="prod-symptom-hint">
+                „@query.Trim()” to objaw – pokazujemy też przepisy na:
+                <strong>@string.Join(", ", SymptomDiseases)</strong>
+            </p>
+        }
     </section>
 
     @if (!isLoading && errorMessage is null && BaseCards.Any())
@@ -163,6 +172,9 @@
     private List<ProductPreviewDTO> products = new();
     private List<ProductPreviewDTO> pending = new();
 
+    // choroba -> objawy (słownik chorób) – wyszukiwarka znajduje przepisy także po objawie, np. "kaszel"
+    private Dictionary<string, string> diseaseSymptoms = new(StringComparer.Create(new CultureInfo("pl-PL"), true));
+
     private string query = "";
     private string? appliedQ;
     private bool isLoading = true;
@@ -244,6 +256,20 @@
         {
             Console.Error.WriteLine($"Błąd pobierania przepisów: {ex}");
             errorMessage = "Wystąpił problem podczas komunikacji z API.";
+            isLoading = false;
+            return;
+        }
+
+        // objawy są dodatkiem – błąd nie blokuje biblioteki
+        try
+        {
+            var diseases = await ProductApi.GetDictionaryAsync(ProductDictionary.Disease);
+            foreach (var d in diseases.Where(d => !string.IsNullOrWhiteSpace(d.Description)))
+                diseaseSymptoms[d.Name.Trim()] = d.Description!;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Nie udało się pobrać objawów chorób: {ex.Message}");
         }
         finally
         {
@@ -335,10 +361,31 @@
         return Has(p.Name, text)
                || Has(p.ProductTypeName, text)
                || p.Plants.Any(x => Has(x.Name, text))
-               || p.Diseases.Any(x => Has(x, text))
+               || p.Diseases.Any(x => Has(x, text) || HasSymptom(x, text))
                || p.HealthProperties.Any(x => Has(x, text))
                || p.ActiveSubstances.Any(x => Has(x, text))
                || p.AdministrationRoutes.Any(x => Has(x, text));
+    }
+
+    /// <summary>Czy choroba ma taki objaw, np. "Przeziębienie" -> "katar, kaszel, ból gardła".</summary>
+    private bool HasSymptom(string disease, string text) =>
+        text.Length >= 3 && diseaseSymptoms.TryGetValue(disease.Trim(), out var symptoms) && LibraryFilter.SymptomMatches(symptoms, text);
+
+    /// <summary>Choroby, które pasują do wpisanego tekstu tylko przez objaw (do podpowiedzi nad wynikami).</summary>
+    private List<string> SymptomDiseases
+    {
+        get
+        {
+            var text = query.Trim();
+            if (text.Length < 3) return new();
+
+            return diseaseSymptoms
+                .Where(d => LibraryFilter.SymptomMatches(d.Value, text) && !Has(d.Key, text))
+                .Where(d => BaseCards.Any(p => p.Diseases.Any(x => LibraryFilter.Same(x, d.Key))))
+                .Select(d => d.Key)
+                .OrderBy(d => d, PolishOrder)
+                .ToList();
+        }
     }
 
     private static bool Has(string? source, string text) =>

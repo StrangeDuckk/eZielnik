@@ -17,6 +17,7 @@ namespace HerbRecognition_APIs.Services.Products
     /// Porównywane są tylko pola, które użytkownik wypełnił. Wagi:
     ///   typ produktu, każda wybrana roślina (także z kwarantanny) / choroba / właściwość / substancja
     ///   / sposób podania                                                       = 3
+    ///   każdy wpisany objaw (pasuje, gdy przepis działa na chorobę z tym objawem) = 3
     ///   nazwa i słowa z przepisu                                              = 1
     /// Wynik = suma wag zgodnych cech / suma wag wszystkich porównanych cech.
     /// Przeciwwskazania to filtr: przepis z wykluczonym przeciwwskazaniem nie trafia do wyników.
@@ -33,13 +34,19 @@ namespace HerbRecognition_APIs.Services.Products
             var minPercent = Math.Clamp(criteria.MinMatchPercent, 0, 100);
             var excluded = criteria.ExcludeContraindicationIds ?? new List<int>();
 
+            // objaw -> choroby, które go mają (np. "kaszel" -> przeziębienie, zapalenie oskrzeli)
+            var symptoms = await MatchSymptomsAsync(criteria.Symptoms);
+
             // ile cech podał użytkownik – liczymy na pustym przepisie
-            var comparedCount = Compute(criteria, Candidate.Empty).Compared;
+            var comparedCount = Compute(criteria, symptoms, Candidate.Empty).Compared;
 
             var response = new ProductSearchResponseDTO
             {
                 CriteriaCount = comparedCount + excluded.Count,
-                MinMatchPercent = minPercent
+                MinMatchPercent = minPercent,
+                SymptomMatches = symptoms
+                    .Select(x => new SymptomMatchDTO { Symptom = x.Symptom, Diseases = x.DiseaseNames })
+                    .ToList()
             };
 
             if (response.CriteriaCount == 0)
@@ -100,7 +107,7 @@ namespace HerbRecognition_APIs.Services.Products
                 if (candidate.ContraindicationIds.Any(excluded.Contains))
                     continue;
 
-                var score = Compute(criteria, candidate);
+                var score = Compute(criteria, symptoms, candidate);
 
                 // tylko wykluczenia, bez innych cech – każdy "bezpieczny" przepis pasuje w 100%
                 var percent = score.TotalWeight == 0
@@ -160,7 +167,7 @@ namespace HerbRecognition_APIs.Services.Products
         //  Porównanie jednego przepisu z kryteriami
         // =====================================================================
 
-        private static Score Compute(ProductSearchCriteriaDTO c, Candidate p)
+        private static Score Compute(ProductSearchCriteriaDTO c, List<SymptomDiseases> symptoms, Candidate p)
         {
             var s = new Score();
 
@@ -177,7 +184,80 @@ namespace HerbRecognition_APIs.Services.Products
             EachOf(s, c.ActiveSubstanceIds, p.ActiveSubstanceIds);
             EachOf(s, c.AdministrationRouteIds, p.AdministrationRouteIds);
 
+            // każdy objaw osobno: przepis działa na którąkolwiek chorobę z tym objawem
+            foreach (var symptom in symptoms)
+                s.Add(DictionaryWeight, p.DiseaseIds.Any(symptom.DiseaseIds.Contains));
+
             return s;
+        }
+
+        // =====================================================================
+        //  Objawy -> choroby
+        // =====================================================================
+
+        private sealed record SymptomDiseases(string Symptom, HashSet<int> DiseaseIds, List<string> DiseaseNames);
+
+        /// <summary>
+        /// Dla każdego objawu – choroby, które mają go w opisie objawów (albo w nazwie).
+        /// Porównanie bez polskich znaków i z tolerancją literówek ("kaszl" ~ "kaszel").
+        /// Objaw bez żadnej pasującej choroby też jest liczony – wtedy nic do niego nie pasuje.
+        /// </summary>
+        private async Task<List<SymptomDiseases>> MatchSymptomsAsync(List<string>? symptoms)
+        {
+            if (symptoms is null || symptoms.Count == 0)
+                return new List<SymptomDiseases>();
+
+            var diseases = await data.Diseases
+                .AsNoTracking()
+                .Select(d => new { d.Id, d.Name, d.Symptoms })
+                .ToListAsync();
+
+            return symptoms
+                .Select(symptom =>
+                {
+                    var matching = diseases
+                        .Where(d => SymptomMatches(d.Symptoms, symptom) || SymptomMatches(d.Name, symptom))
+                        .OrderBy(d => d.Name)
+                        .ToList();
+
+                    return new SymptomDiseases(
+                        symptom,
+                        matching.Select(d => d.Id).ToHashSet(),
+                        matching.Select(d => d.Name).ToList());
+                })
+                .ToList();
+        }
+
+        /// <summary>
+        /// Objaw pasuje do opisu choroby: dokładnie / z literówką (FuzzyText) albo przez wspólny początek
+        /// słowa, bo polskie słowa się odmieniają: "kaszlu" ~ "kaszel", "gorączki" ~ "gorączka".
+        /// </summary>
+        private static bool SymptomMatches(string? text, string symptom)
+        {
+            if (FuzzyText.IsSimilar(text, symptom)) return true;
+
+            var textWords = SplitWords(text);
+            var symptomWords = SplitWords(symptom).Where(w => w.Length >= 3).ToList();
+            if (symptomWords.Count == 0) return false;
+
+            return symptomWords.All(sw => textWords.Any(tw => SameStem(tw, sw)));
+        }
+
+        private static List<string> SplitWords(string? text) =>
+            FuzzyText.Normalize(text)
+                .Split([' ', ',', ';', '.', '-', '/', '(', ')'], StringSplitOptions.RemoveEmptyEntries)
+                .ToList();
+
+        // wspólny początek: co najmniej 4 litery i 60% krótszego słowa
+        private static bool SameStem(string a, string b)
+        {
+            var shorter = Math.Min(a.Length, b.Length);
+            if (shorter < 4) return a == b;
+
+            var common = 0;
+            while (common < shorter && a[common] == b[common]) common++;
+
+            return common >= 4 && common >= shorter * 0.6;
         }
 
         private static void DictionaryField(Score s, int? wanted, int actual)
@@ -217,6 +297,15 @@ namespace HerbRecognition_APIs.Services.Products
             c.ActiveSubstanceIds = Clean(c.ActiveSubstanceIds);
             c.AdministrationRouteIds = Clean(c.AdministrationRouteIds);
             c.ExcludeContraindicationIds = Clean(c.ExcludeContraindicationIds);
+
+            var symptoms = c.Symptoms?
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Where(x => x.Length <= 100)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(10)
+                .ToList();
+            c.Symptoms = symptoms is { Count: > 0 } ? symptoms : null;
         }
 
         private static List<int>? Clean(List<int>? ids)

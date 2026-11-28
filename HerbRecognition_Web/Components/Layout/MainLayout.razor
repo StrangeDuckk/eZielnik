@@ -18,7 +18,7 @@
                     <span class="brand-name">eZielnik</span>
                 </a>
 
-                @* tylko telefon: strona główna (w dolnym pasku jest aparat zamiast "Start") *@
+                @* domek obok nazwy – strona główna (komputer i telefon) *@
                 <NavLink href="/" Match="NavLinkMatch.All" class="top-home-link" aria-label="Strona główna" title="Strona główna">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M3 10.5 12 3l9 7.5" />
@@ -28,16 +28,16 @@
             </div>
 
             <nav class="main-nav" aria-label="Główne sekcje">
-                <NavLink href="/plants" class="nav-link">
+                <NavLink href="/plants" class="nav-link nav-link-recognize">
                     Wszystkie zioła
                 </NavLink>
 
-                <NavLink href="/products" class="nav-link">
+                <NavLink href="/products" class="nav-link nav-link-recognize">
                     Wszystkie przepisy
                 </NavLink>
 
                 <NavLink href="/recognize" class="nav-link nav-link-recognize">
-                    <span aria-hidden="true">📸</span> Rozpoznaj ze zdjęcia
+                    Rozpoznaj ze zdjęcia
                 </NavLink>
             </nav>
 
