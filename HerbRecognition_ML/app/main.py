@@ -3,6 +3,8 @@ Serwis rozpoznawania zdjęć eZielnika (tylko sieć wewnętrzna Dockera, bez dom
 
 GET  /health   – stan modeli (API pyta o to przed wysłaniem zdjęcia)
 POST /analyze  – multipart: image (plik) + request (JSON z roślinami z bazy i słownikami)
+POST /form     – multipart: image + request (JSON ze słownikami); tylko formularz cech ze zdjęcia
+                 (do "Wypełnij ze zdjęcia" przy dodawaniu rośliny – bez rozpoznawania gatunku, szybciej)
 """
 
 import io
@@ -36,6 +38,18 @@ def health() -> dict:
 
 @app.post("/analyze")
 def analyze(image: UploadFile = File(...), request: str = Form("{}")) -> dict:
+    picture, payload = _read(image, request)
+    return recognizer.analyze(picture, payload)
+
+
+@app.post("/form")
+def form(image: UploadFile = File(...), request: str = Form("{}")) -> dict:
+    picture, payload = _read(image, request)
+    return recognizer.analyze_form(picture, payload)
+
+
+def _read(image: UploadFile, request: str):
+    """Wspólne sprawdzenie zapytania: gotowość modeli, rozmiar i poprawność zdjęcia, JSON."""
     if recognizer.status != "ready":
         raise HTTPException(503, detail=recognizer.health())
 
@@ -55,4 +69,4 @@ def analyze(image: UploadFile = File(...), request: str = Form("{}")) -> dict:
     except json.JSONDecodeError:
         raise HTTPException(400, "Nieprawidłowy JSON w polu request.")
 
-    return recognizer.analyze(picture, payload)
+    return picture, payload

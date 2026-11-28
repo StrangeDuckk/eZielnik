@@ -4,9 +4,11 @@
 @using HerbRecognition_Web.Communication.DTOs.Plants
 @using HerbRecognition_Web.Communication.Services
 @using HerbRecognition_Web.Communication.Services.API
+@using HerbRecognition_Web.Communication.DTOs.Recognition
 
 @inject HttpClient Http
 @inject PlantApiService PlantApi
+@inject RecognitionApiService RecognitionApi
 
 @*
     Wspólny formularz rośliny.
@@ -14,6 +16,8 @@
     - panel admina: Initial = dane zgłoszenia, dwa przyciski (OnSubmit + OnSecondary) + zdjęcia przez ExtraContent,
     - wyszukiwanie: SearchMode = true, nic nie jest wymagane, pola Tak/Nie mają opcję
       "Nie wiem", a przycisk wywołuje OnSearch z kryteriami wyszukiwania.
+    - FillFromPhoto = true: na górze sekcja "Wypełnij ze zdjęcia" – model odczytuje cechy
+      widoczne na zdjęciu i wpisuje te, których jest pewny co najmniej w 50%, tylko do pustych pól.
     Błędy rzucone przez OnSubmit/OnSecondary są wyświetlane nad przyciskami.
     Po nieudanej próbie wysłania brakujące pola są podświetlone na czerwono (z opisem pod polem),
     a strona przewija się do pierwszej sekcji z błędem. Podświetlenie znika, gdy pole zostanie uzupełnione.
@@ -43,6 +47,88 @@ else
         <ValidationSummary />
 
         <div class="submission-form">
+
+            @* ================= Wypełnij ze zdjęcia ================= *@
+            @if (FillFromPhoto && !SearchMode)
+            {
+                <section class="submission-section photo-fill" aria-live="polite">
+                    <header class="submission-section-head">
+                        <h2>Wypełnij ze zdjęcia</h2>
+                    </header>
+                    <p class="section-description">
+                        Model odczyta ze zdjęcia cechy, które na nim widać (typ rośliny oraz kolor, kształt i powierzchnię
+                        liści, kwiatów, owoców lub kapelusza), i wpisze tylko te, których jest pewny co najmniej
+                        w @(PhotoFillPercent)%. Wypełnia wyłącznie puste pola – niczego, co już wpisałeś, nie zmieni.
+                        Nazwy, smaku, zapachu ani miesiąca zbioru ze zdjęcia nie da się odczytać.
+                    </p>
+
+                    <div class="photo-fill-actions">
+                        <label class="submission-button photo-fill-button @(photoFillBusy ? "is-disabled" : "")">
+                            @(photoFillBusy ? "Odczytywanie cech..." : photoFillResult is null ? "Wybierz zdjęcie" : "Wybierz inne zdjęcie")
+                            <InputFile OnChange="OnFillPhotoSelectedAsync" accept="image/*" disabled="@photoFillBusy" />
+                        </label>
+
+                        @if (photoFillPreview is not null)
+                        {
+                            <img class="photo-fill-preview" src="@photoFillPreview" alt="Zdjęcie użyte do wypełnienia formularza" />
+                        }
+
+                        @if (photoFillBusy)
+                        {
+                            <span class="photo-fill-status">To trwa kilka sekund.</span>
+                        }
+                    </div>
+
+                    @if (photoFillError is not null)
+                    {
+                        <div class="plants-error photo-fill-error">@photoFillError</div>
+                    }
+
+                    @if (photoFillResult is not null && !photoFillBusy)
+                    {
+                        <div class="photo-fill-result">
+                            @if (photoFillApplied.Count > 0)
+                            {
+                                <p class="photo-fill-summary">
+                                    Wpisano @photoFillApplied.Count @PolishCount(photoFillApplied.Count, "cechę", "cechy", "cech")
+                                    – sprawdź je i popraw, jeśli coś się nie zgadza:
+                                </p>
+                                <ul class="photo-fill-chips">
+                                    @foreach (var f in photoFillApplied)
+                                    {
+                                        <li>@f.PartName – @f.FieldName: <strong>@f.ValueName</strong> <span>@Percent(f.Confidence)</span></li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="photo-fill-summary">
+                                    Model nie był wystarczająco pewny żadnej nowej cechy. Uzupełnij formularz ręcznie
+                                    albo spróbuj wyraźniejszego zdjęcia (cała roślina w dziennym świetle).
+                                </p>
+                            }
+
+                            @if (photoFillSkipped.Count > 0)
+                            {
+                                <details class="photo-fill-skipped">
+                                    <summary>Niewpisane (@photoFillSkipped.Count)</summary>
+                                    <ul>
+                                        @foreach (var (f, reason) in photoFillSkipped)
+                                        {
+                                            <li>@f.PartName – @f.FieldName: @f.ValueName (@Percent(f.Confidence)) – @reason</li>
+                                        }
+                                    </ul>
+                                </details>
+                            }
+
+                            @if (photoFillAddedToPhotos)
+                            {
+                                <p class="photo-fill-note">Zdjęcie dodano też do sekcji ze zdjęciami zgłoszenia.</p>
+                            }
+                        </div>
+                    }
+                </section>
+            }
 
             @* ================= 1. Informacje podstawowe ================= *@
             <section class="submission-section @SectionError(BasicInvalid)" @ref="basicSection" tabindex="-1">
@@ -785,6 +871,15 @@ else
     /// <summary>Dodatkowa zawartość nad przyciskami (np. zdjęcia, ustawienia wyszukiwania).</summary>
     [Parameter] public RenderFragment? ExtraContent { get; set; }
 
+    /// <summary>Pokazuje sekcję "Wypełnij ze zdjęcia" (tylko poza wyszukiwaniem).</summary>
+    [Parameter] public bool FillFromPhoto { get; set; }
+
+    /// <summary>
+    /// Wywoływane ze zdjęciem użytym do wypełnienia formularza – strona może dodać je do zdjęć zgłoszenia.
+    /// Zwraca true, jeśli zdjęcie zostało dodane.
+    /// </summary>
+    [Parameter] public Func<PhotoUpload, bool>? OnFillPhoto { get; set; }
+
     // ------------------------------------------------------------------
     //  Stan formularza
     // ------------------------------------------------------------------
@@ -1077,6 +1172,233 @@ else
             form.CreateFruitDTO.FruitMoreInfo = fruit.MoreInfo;
         }
     }
+
+    // ------------------------------------------------------------------
+    //  Wypełnij ze zdjęcia
+    // ------------------------------------------------------------------
+
+    private const int PhotoFillMaxSide = 1024;      // modelom wystarcza, a wysyłka jest szybka
+    private const int PhotoFillPreviewSide = 480;
+    private const long PhotoFillMaxReadBytes = 20 * 1024 * 1024;
+
+    private bool photoFillBusy;
+    private string? photoFillError;
+    private string? photoFillPreview;
+    private FormFillResultDTO? photoFillResult;
+    private List<FormFillFieldDTO> photoFillApplied = new();
+    private List<(FormFillFieldDTO Field, string Reason)> photoFillSkipped = new();
+    private bool photoFillAddedToPhotos;
+
+    private int PhotoFillPercent => (int)Math.Round((photoFillResult?.MinConfidence ?? 0.5) * 100);
+
+    private async Task OnFillPhotoSelectedAsync(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        photoFillError = null;
+
+        if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        {
+            photoFillError = $"„{file.Name}” nie jest zdjęciem.";
+            return;
+        }
+
+        photoFillBusy = true;
+        try
+        {
+            PhotoUpload photo;
+            try
+            {
+                var upload = await file.RequestImageFileAsync("image/jpeg", PhotoFillMaxSide, PhotoFillMaxSide);
+                var preview = await file.RequestImageFileAsync("image/jpeg", PhotoFillPreviewSide, PhotoFillPreviewSide);
+                photo = new PhotoUpload(
+                    Path.ChangeExtension(file.Name, ".jpg"),
+                    await ReadPhotoAsync(upload),
+                    $"data:image/jpeg;base64,{Convert.ToBase64String(await ReadPhotoAsync(preview))}");
+            }
+            catch (Exception)
+            {
+                photoFillError = $"Nie udało się wczytać „{file.Name}”. Zapisz zdjęcie jako JPEG lub PNG i wybierz ponownie.";
+                return;
+            }
+
+            photoFillPreview = photo.PreviewUrl;
+            photoFillResult = await RecognitionApi.FillFormAsync(photo);
+            ApplyPhotoFill(photoFillResult);
+
+            photoFillAddedToPhotos = OnFillPhoto?.Invoke(photo) ?? false;
+        }
+        catch (RecognitionApiException ex)
+        {
+            photoFillError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Wypełnianie ze zdjęcia nie powiodło się: {ex}");
+            photoFillError = "Nie udało się odczytać cech ze zdjęcia. Spróbuj ponownie.";
+        }
+        finally
+        {
+            photoFillBusy = false;
+        }
+    }
+
+    private static async Task<byte[]> ReadPhotoAsync(IBrowserFile file)
+    {
+        await using var stream = file.OpenReadStream(PhotoFillMaxReadBytes);
+        using var ms = new MemoryStream();
+        await stream.CopyToAsync(ms);
+        return ms.ToArray();
+    }
+
+    /// <summary>
+    /// Wpisuje do formularza cechy z pewnością od progu (Accepted) – tylko do pustych pól.
+    /// Najpierw typ rośliny (od niego zależy, które sekcje są dostępne), potem części.
+    /// </summary>
+    private void ApplyPhotoFill(FormFillResultDTO result)
+    {
+        photoFillApplied = new();
+        photoFillSkipped = new();
+
+        void Skip(FormFillFieldDTO field, string reason) => photoFillSkipped.Add((field, reason));
+
+        var confident = result.Fields.Where(x => x.Accepted).ToList();
+        foreach (var f in result.Fields.Where(x => !x.Accepted))
+            Skip(f, $"pewność poniżej {PhotoFillPercent}%");
+
+        // ---------- typ rośliny ----------
+        foreach (var f in confident.Where(x => x.Part == "plant" && x.Field == "type"))
+        {
+            if (f.Id is not int typeId || typeId <= 0)
+                continue;
+
+            if (form.PlantTypeID <= 0)
+            {
+                form.PlantTypeID = typeId;
+                OnPlantTypeChanged();          // włącza sekcje właściwe dla typu
+                photoFillApplied.Add(f);
+            }
+            else if (form.PlantTypeID != typeId)
+            {
+                Skip(f, "typ jest już wybrany");
+            }
+        }
+
+        // ---------- części rośliny ----------
+        foreach (var f in confident.Where(x => x.Part != "plant"))
+        {
+            if (!CanHavePart(f.Part))
+            {
+                Skip(f, form.PlantTypeID <= 0 ? "najpierw wybierz typ rośliny" : "ta część nie pasuje do typu rośliny");
+                continue;
+            }
+
+            if (TrySetPartField(f))
+            {
+                SetHasPart(f.Part);
+                photoFillApplied.Add(f);
+            }
+            else
+            {
+                Skip(f, "pole jest już wypełnione");
+            }
+        }
+
+        editContext.NotifyValidationStateChanged();
+    }
+
+    private bool CanHavePart(string part) => part switch
+    {
+        "leaf" => CanHaveLeaf,
+        "flower" => CanHaveFlower,
+        "fruit" => CanHaveFruit,
+        "hat" => CanHaveHat,
+        "stalk" => CanHaveStalk,
+        "root" => CanHaveRoot,
+        _ => false
+    };
+
+    private void SetHasPart(string part)
+    {
+        switch (part)
+        {
+            case "leaf": HasLeaf = true; break;
+            case "flower": HasFlower = true; break;
+            case "fruit": HasFruit = true; break;
+            case "hat": HasHat = true; break;
+            case "stalk": HasStalk = true; break;
+            case "root": HasRoot = true; break;
+        }
+    }
+
+    /// <summary>Wpisuje jedną cechę, jeśli pole jest puste. Zwraca false, gdy pole było już wypełnione.</summary>
+    private bool TrySetPartField(FormFillFieldDTO f)
+    {
+        // pole słownikowe: 0 = puste
+        bool SetId(int current, Action<int> set)
+        {
+            if (current > 0 || f.Id is not int id || id <= 0) return false;
+            set(id);
+            return true;
+        }
+
+        // pole Tak/Nie: null = nieustawione
+        bool SetFlag(ref bool? current)
+        {
+            if (current is not null || f.Value is not bool value) return false;
+            current = value;
+            return true;
+        }
+
+        form.CreateLeafDTO ??= new();
+        form.CreateFlowerDTO ??= new();
+        form.CreateFruitDTO ??= new();
+        form.CreateHatDTO ??= new();
+        form.CreateStalkDTO ??= new();
+        form.CreateRootDTO ??= new();
+
+        var leaf = form.CreateLeafDTO;
+        var flower = form.CreateFlowerDTO;
+        var fruit = form.CreateFruitDTO;
+        var hat = form.CreateHatDTO;
+        var stalk = form.CreateStalkDTO;
+        var root = form.CreateRootDTO;
+
+        return (f.Part, f.Field) switch
+        {
+            ("leaf", "color") => SetId(leaf.LeafColorId, v => leaf.LeafColorId = v),
+            ("leaf", "shape") => SetId(leaf.LeafShapeId, v => leaf.LeafShapeId = v),
+            ("leaf", "surface") => SetId(leaf.LeafSurfaceId, v => leaf.LeafSurfaceId = v),
+            ("leaf", "hasSpots") => SetFlag(ref leafSpots),
+
+            ("flower", "color") => SetId(flower.FlowerColorId, v => flower.FlowerColorId = v),
+            ("flower", "shape") => SetId(flower.FlowerShapeId, v => flower.FlowerShapeId = v),
+
+            ("fruit", "color") => SetId(fruit.FruitColorId, v => fruit.FruitColorId = v),
+            ("fruit", "shape") => SetId(fruit.FruitShapeId, v => fruit.FruitShapeId = v),
+            ("fruit", "surface") => SetId(fruit.FruitSurfaceId, v => fruit.FruitSurfaceId = v),
+
+            ("hat", "color") => SetId(hat.HatColorId, v => hat.HatColorId = v),
+            ("hat", "shape") => SetId(hat.HatShapeId, v => hat.HatShapeId = v),
+            ("hat", "surface") => SetId(hat.HatSurfaceId, v => hat.HatSurfaceId = v),
+            ("hat", "hasSpots") => SetFlag(ref hatHasSpots),
+
+            ("stalk", "color") => SetId(stalk.StalkColorId, v => stalk.StalkColorId = v),
+            ("stalk", "shape") => SetId(stalk.StalkShapeId, v => stalk.StalkShapeId = v),
+            ("stalk", "surface") => SetId(stalk.StalkSurfaceId, v => stalk.StalkSurfaceId = v),
+
+            ("root", "color") => SetId(root.RootColorId, v => root.RootColorId = v),
+            ("root", "surface") => SetId(root.RootSurfaceId, v => root.RootSurfaceId = v),
+
+            _ => false
+        };
+    }
+
+    private static string Percent(double value) => $"{Math.Round(value * 100)}%";
+
+    private static string PolishCount(int n, string one, string few, string many) =>
+        n == 1 ? one
+        : n % 10 is >= 2 and <= 4 && n % 100 is < 12 or > 14 ? few
+        : many;
 
     private void OnPlantTypeChanged()
     {

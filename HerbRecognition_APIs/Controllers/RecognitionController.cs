@@ -17,7 +17,18 @@ namespace HerbRecognition_APIs.Controllers
         [HttpPost]
         [RequestSizeLimit(MaxUploadBytes)]
         [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadBytes)]
-        public async Task<IActionResult> Recognize(IFormFile? photo, CancellationToken ct)
+        public async Task<IActionResult> Recognize(IFormFile? photo, CancellationToken ct) =>
+            await RunAsync(photo, image => recognition.RecognizeAsync(image, ct), ct);
+
+        // POST api/recognize/form  (multipart/form-data, pole "photo")
+        // Formularz dodawania rośliny wypełniony ze zdjęcia – tylko cechy z pewnością od 50%.
+        [HttpPost("form")]
+        [RequestSizeLimit(MaxUploadBytes)]
+        [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadBytes)]
+        public async Task<IActionResult> FillForm(IFormFile? photo, CancellationToken ct) =>
+            await RunAsync(photo, image => recognition.FillFormAsync(image, ct), ct);
+
+        private async Task<IActionResult> RunAsync<T>(IFormFile? photo, Func<byte[], Task<T>> action, CancellationToken ct)
         {
             if (photo is null || photo.Length == 0)
                 return BadRequest("Dodaj zdjęcie rośliny.");
@@ -38,7 +49,7 @@ namespace HerbRecognition_APIs.Controllers
 
             try
             {
-                return Ok(await recognition.RecognizeAsync(image, ct));
+                return Ok(await action(image));
             }
             catch (RecognitionUnavailableException ex)
             {

@@ -161,16 +161,8 @@ class Recognizer:
 
             # ---------- BioCLIP: zdjęcie -> formularz ----------
             t = time.perf_counter()
-            # formularz wypełniany WYŁĄCZNIE ze zdjęcia – bez wyników rozpoznawania gatunku.
-            # Cechy ocenia ogólny CLIP; BioCLIP dokłada tylko ocenę królestwa (grzyb / roślina).
-            if self.form_model:
-                form_vec = self.form_model.encode_image(image)
-                form = fill(self.form_model, form_vec, dictionaries, image=image,
-                            kingdom_model=self.bioclip, kingdom_vec=image_vec)
-                form["model"] = "OpenCLIP ViT-B/16 (LAION-2B)"
-            else:
-                form = fill(self.bioclip, image_vec, dictionaries, image=image)
-                form["model"] = "BioCLIP"
+            # formularz wypełniany WYŁĄCZNIE ze zdjęcia – bez wyników rozpoznawania gatunku
+            form = self._fill_form(image, image_vec, dictionaries)
             timings["bioclipForm"] = _ms(t)
 
         return {
@@ -179,6 +171,28 @@ class Recognizer:
             "form": form,
             "timingsMs": timings,
         }
+
+
+    def analyze_form(self, image: Image.Image, request: dict) -> dict:
+        """Sam formularz cech ze zdjęcia – do "Wypełnij ze zdjęcia" przy dodawaniu rośliny."""
+        with self.lock:
+            t = time.perf_counter()
+            image_vec = self.bioclip.encode_image(image)
+            form = self._fill_form(image, image_vec, request.get("dictionaries", {}))
+            form["timingsMs"] = {"form": _ms(t)}
+        return form
+
+    def _fill_form(self, image: Image.Image, bioclip_vec: np.ndarray, dictionaries: dict) -> dict:
+        """Cechy ocenia ogólny CLIP; BioCLIP dokłada tylko ocenę królestwa (grzyb / roślina)."""
+        if self.form_model:
+            form_vec = self.form_model.encode_image(image)
+            form = fill(self.form_model, form_vec, dictionaries, image=image,
+                        kingdom_model=self.bioclip, kingdom_vec=bioclip_vec)
+            form["model"] = "OpenCLIP ViT-B/16 (LAION-2B)"
+        else:
+            form = fill(self.bioclip, bioclip_vec, dictionaries, image=image)
+            form["model"] = "BioCLIP"
+        return form
 
 
 class DbIndex:

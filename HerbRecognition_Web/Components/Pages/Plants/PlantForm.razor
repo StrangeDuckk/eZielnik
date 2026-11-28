@@ -57,6 +57,8 @@
 
         <PlantSubmissionForm SubmitText="Wyślij zgłoszenie"
                              Initial="initial"
+                             FillFromPhoto="true"
+                             OnFillPhoto="AddFillPhoto"
                              OnSubmit="SubmitAsync"
                              FormName="PlantSubmitAsync">
             <ExtraContent>
@@ -99,6 +101,22 @@
 
         if (Handoff.TakePhoto() is { } photo)
             photos = [photo];
+    }
+
+    // zdjęcie z "Wypełnij ze zdjęcia" trafia też do zdjęć zgłoszenia (kolejne zdjęcie zastępuje poprzednie)
+    private PhotoUpload? fillPhoto;
+
+    private bool AddFillPhoto(PhotoUpload photo)
+    {
+        var list = photos.Where(p => !ReferenceEquals(p, fillPhoto)).ToList();
+        if (list.Count >= MaxPhotos)
+            return false;
+
+        list.Add(photo);
+        photos = list;
+        fillPhoto = photo;
+        StateHasChanged();
+        return true;
     }
 
     // wyjątki stąd pokaże formularz nad przyciskiem

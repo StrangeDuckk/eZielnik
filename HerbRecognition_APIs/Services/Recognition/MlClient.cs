@@ -15,7 +15,15 @@ namespace HerbRecognition_APIs.Services.Recognition
     /// </summary>
     public class MlClient(HttpClient http, ILogger<MlClient> logger)
     {
-        public async Task<MlAnalyzeResponse> AnalyzeAsync(byte[] image, object request, CancellationToken ct)
+        /// <summary>Pełna analiza: rozpoznanie gatunku (BioCLIP, PlantCLEF) + formularz cech.</summary>
+        public Task<MlAnalyzeResponse> AnalyzeAsync(byte[] image, object request, CancellationToken ct) =>
+            PostAsync<MlAnalyzeResponse>("analyze", image, request, ct);
+
+        /// <summary>Sam formularz cech ze zdjęcia (szybciej – bez rozpoznawania gatunku).</summary>
+        public Task<MlForm> FillFormAsync(byte[] image, object request, CancellationToken ct) =>
+            PostAsync<MlForm>("form", image, request, ct);
+
+        private async Task<T> PostAsync<T>(string path, byte[] image, object request, CancellationToken ct) where T : class
         {
             if (http.BaseAddress is null)
                 throw new RecognitionUnavailableException("Rozpoznawanie ze zdjęcia nie jest skonfigurowane.");
@@ -30,7 +38,7 @@ namespace HerbRecognition_APIs.Services.Recognition
             HttpResponseMessage response;
             try
             {
-                response = await http.PostAsync("analyze", content, ct);
+                response = await http.PostAsync(path, content, ct);
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             {
@@ -56,7 +64,7 @@ namespace HerbRecognition_APIs.Services.Recognition
                     throw new RecognitionUnavailableException("Rozpoznawanie się nie powiodło. Spróbuj ponownie.");
                 }
 
-                return await response.Content.ReadFromJsonAsync<MlAnalyzeResponse>(JsonOptions, ct)
+                return await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct)
                        ?? throw new RecognitionUnavailableException("Serwis rozpoznawania zwrócił pustą odpowiedź.");
             }
         }

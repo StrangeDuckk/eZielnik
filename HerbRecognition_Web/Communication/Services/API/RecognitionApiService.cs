@@ -10,7 +10,16 @@ namespace HerbRecognition_Web.Communication.Services.API
     /// <summary>Rozpoznawanie rośliny ze zdjęcia (API -> serwis ml).</summary>
     public class RecognitionApiService(HttpClient http)
     {
-        public async Task<RecognitionResultDTO> RecognizeAsync(PhotoUpload photo, CancellationToken ct = default)
+        public Task<RecognitionResultDTO> RecognizeAsync(PhotoUpload photo, CancellationToken ct = default) =>
+            PostPhotoAsync<RecognitionResultDTO>("api/recognize", photo,
+                "Nie udało się rozpoznać rośliny. Spróbuj ponownie.", ct);
+
+        /// <summary>Cechy rośliny odczytane ze zdjęcia – do wypełnienia formularza dodawania rośliny.</summary>
+        public Task<FormFillResultDTO> FillFormAsync(PhotoUpload photo, CancellationToken ct = default) =>
+            PostPhotoAsync<FormFillResultDTO>("api/recognize/form", photo,
+                "Nie udało się odczytać cech ze zdjęcia. Spróbuj ponownie.", ct);
+
+        private async Task<T> PostPhotoAsync<T>(string url, PhotoUpload photo, string fallbackError, CancellationToken ct)
         {
             using var content = new MultipartFormDataContent();
 
@@ -21,7 +30,7 @@ namespace HerbRecognition_Web.Communication.Services.API
             HttpResponseMessage response;
             try
             {
-                response = await http.PostAsync("api/recognize", content, ct);
+                response = await http.PostAsync(url, content, ct);
             }
             catch (TaskCanceledException) when (!ct.IsCancellationRequested)
             {
@@ -36,7 +45,7 @@ namespace HerbRecognition_Web.Communication.Services.API
             {
                 if (response.IsSuccessStatusCode)
                 {
-                    return await response.Content.ReadFromJsonAsync<RecognitionResultDTO>(ct)
+                    return await response.Content.ReadFromJsonAsync<T>(ct)
                            ?? throw new RecognitionApiException("Serwer zwrócił pusty wynik.");
                 }
 
@@ -47,7 +56,7 @@ namespace HerbRecognition_Web.Communication.Services.API
 
                 // API zwraca czytelny komunikat (400/503); długie treści to błędy techniczne
                 throw new RecognitionApiException(
-                    body.Length is > 0 and <= 300 ? body : "Nie udało się rozpoznać rośliny. Spróbuj ponownie.");
+                    body.Length is > 0 and <= 300 ? body : fallbackError);
             }
         }
     }

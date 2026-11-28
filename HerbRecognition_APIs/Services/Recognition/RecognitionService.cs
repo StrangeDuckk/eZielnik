@@ -11,6 +11,9 @@ namespace HerbRecognition_APIs.Services.Recognition
     public interface IRecognitionService
     {
         Task<RecognitionResultDTO> RecognizeAsync(byte[] image, CancellationToken ct);
+
+        /// <summary>Formularz rośliny wypełniony ze zdjęcia (przy dodawaniu rośliny do bazy).</summary>
+        Task<FormFillResultDTO> FillFormAsync(byte[] image, CancellationToken ct);
     }
 
     /// <summary>
@@ -44,6 +47,57 @@ namespace HerbRecognition_APIs.Services.Recognition
         public const string SourceBioclipForm = "bioclip-form";
         public const string SourcePlantclef = "plantclef-photo";
 
+        /// <summary>Od tej pewności cecha odczytana ze zdjęcia trafia do formularza dodawania rośliny.</summary>
+        public const double FormFillMinConfidence = 0.50;
+
+        public async Task<FormFillResultDTO> FillFormAsync(byte[] image, CancellationToken ct)
+        {
+            var stopwatch = Stopwatch.StartNew();
+            var request = new { dictionaries = await DictionariesAsync(ct) };
+
+            var form = await ml.FillFormAsync(image, request, ct);
+
+            return new FormFillResultDTO
+            {
+                ModelName = form.Model ?? "",
+                MinConfidence = FormFillMinConfidence,
+                Fields = form.Fields
+                    .Select(f =>
+                    {
+                        var label = DescribeField(f);
+                        return new FormFillFieldDTO
+                        {
+                            Part = f.Part,
+                            Field = f.Field,
+                            Id = f.Id,
+                            Value = f.Value,
+                            PartName = label.Part,
+                            FieldName = label.Field,
+                            ValueName = label.Value,
+                            Confidence = f.Score,
+                            Accepted = f.Score >= FormFillMinConfidence
+                        };
+                    })
+                    .OrderByDescending(f => f.Accepted)
+                    .ThenByDescending(f => f.Confidence)
+                    .ToList(),
+                DurationMs = (int)stopwatch.ElapsedMilliseconds
+            };
+        }
+
+        /// <summary>Słowniki, z których model wybiera wartości (kolory z RGB – do palety zdjęcia).</summary>
+        private async Task<object> DictionariesAsync(CancellationToken ct) => new
+        {
+            plantTypes = await data.Planttypes.AsNoTracking()
+                .Select(t => new { id = t.Id, name = t.Name }).ToListAsync(ct),
+            colors = await data.Colors.AsNoTracking()
+                .Select(c => new { id = c.Id, name = c.ColorName, r = c.R, g = c.G, b = c.B }).ToListAsync(ct),
+            shapes = await data.Shapes.AsNoTracking()
+                .Select(s => new { id = s.Id, name = s.ShapeName }).ToListAsync(ct),
+            surfaces = await data.Surfaces.AsNoTracking()
+                .Select(s => new { id = s.Id, name = s.SurfaceName }).ToListAsync(ct)
+        };
+
         public async Task<RecognitionResultDTO> RecognizeAsync(byte[] image, CancellationToken ct)
         {
             var stopwatch = Stopwatch.StartNew();
@@ -56,23 +110,11 @@ namespace HerbRecognition_APIs.Services.Recognition
                     p.Poisonability != null ? p.Poisonability.Description : null))
                 .ToListAsync(ct);
 
-            var plantTypes = await data.Planttypes.AsNoTracking()
-                .Select(t => new { t.Id, t.Name }).ToListAsync(ct);
-
             var request = new
             {
                 dbPlants = plants.Where(p => !string.IsNullOrWhiteSpace(p.Latin))
                                  .Select(p => new { id = p.Id, latin = p.Latin }),
-                dictionaries = new
-                {
-                    plantTypes = plantTypes.Select(t => new { id = t.Id, name = t.Name }),
-                    colors = await data.Colors.AsNoTracking()
-                        .Select(c => new { id = c.Id, name = c.ColorName, r = c.R, g = c.G, b = c.B }).ToListAsync(ct),
-                    shapes = await data.Shapes.AsNoTracking()
-                        .Select(s => new { id = s.Id, name = s.ShapeName }).ToListAsync(ct),
-                    surfaces = await data.Surfaces.AsNoTracking()
-                        .Select(s => new { id = s.Id, name = s.SurfaceName }).ToListAsync(ct)
-                }
+                dictionaries = await DictionariesAsync(ct)
             };
 
             // ---------- modele ----------

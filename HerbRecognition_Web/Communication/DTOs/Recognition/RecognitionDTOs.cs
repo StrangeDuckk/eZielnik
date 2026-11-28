@@ -54,6 +54,28 @@ namespace HerbRecognition_Web.Communication.DTOs.Recognition
         public double Confidence { get; set; }
     }
 
+    /// <summary>Cechy odczytane ze zdjęcia do formularza dodawania rośliny (POST api/recognize/form).</summary>
+    public class FormFillResultDTO
+    {
+        public string ModelName { get; set; } = "";
+        public double MinConfidence { get; set; }
+        public List<FormFillFieldDTO> Fields { get; set; } = new();
+        public int DurationMs { get; set; }
+    }
+
+    public class FormFillFieldDTO
+    {
+        public string Part { get; set; } = "";      // plant, leaf, flower, fruit, hat, stalk, root
+        public string Field { get; set; } = "";     // type, color, shape, surface, hasSpots
+        public int? Id { get; set; }
+        public bool? Value { get; set; }
+        public string PartName { get; set; } = "";
+        public string FieldName { get; set; } = "";
+        public string ValueName { get; set; } = "";
+        public double Confidence { get; set; }
+        public bool Accepted { get; set; }
+    }
+
     public class RecognitionFieldDTO
     {
         public string Part { get; set; } = "";

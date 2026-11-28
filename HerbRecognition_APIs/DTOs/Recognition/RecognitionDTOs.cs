@@ -88,6 +88,39 @@ namespace HerbRecognition_APIs.DTOs.Recognition
     }
 
     // =====================================================================
+    //  Formularz dodawania rośliny wypełniony ze zdjęcia (POST api/recognize/form)
+    // =====================================================================
+
+    public class FormFillResultDTO
+    {
+        /// <summary>Model, który odczytał cechy ze zdjęcia.</summary>
+        public string ModelName { get; set; } = "";
+
+        /// <summary>Od tej pewności (0–1) cecha jest wpisywana do formularza.</summary>
+        public double MinConfidence { get; set; }
+
+        /// <summary>Wszystkie odczytane cechy – Accepted = do wpisania, reszta tylko do podglądu.</summary>
+        public List<FormFillFieldDTO> Fields { get; set; } = new();
+
+        public int DurationMs { get; set; }
+    }
+
+    public class FormFillFieldDTO
+    {
+        public string Part { get; set; } = "";       // plant, leaf, flower, fruit, hat, stalk, root
+        public string Field { get; set; } = "";      // type, color, shape, surface, hasSpots
+        public int? Id { get; set; }                 // wartość słownika
+        public bool? Value { get; set; }             // pola Tak/Nie
+
+        public string PartName { get; set; } = "";   // po polsku – do wyświetlenia
+        public string FieldName { get; set; } = "";
+        public string ValueName { get; set; } = "";
+
+        public double Confidence { get; set; }
+        public bool Accepted { get; set; }
+    }
+
+    // =====================================================================
     //  Odpowiedź serwisu ml (HerbRecognition_ML, POST /analyze)
     // =====================================================================
 

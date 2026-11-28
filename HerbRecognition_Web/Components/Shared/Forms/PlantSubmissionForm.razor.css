@@ -403,3 +403,151 @@
         width: 100%;
     }
 }
+
+
+/* ---------- Wypełnij ze zdjęcia ---------- */
+
+.photo-fill {
+    border-style: dashed;
+    border-color: #b9cdb9;
+    background: #f7fbf5;
+}
+
+.photo-fill-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+}
+
+/* przycisk = etykieta z ukrytym polem pliku (pole renderuje komponent InputFile, stąd ::deep) */
+.photo-fill-button {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+    .photo-fill-button ::deep input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .photo-fill-button.is-disabled {
+        opacity: 0.6;
+        cursor: progress;
+    }
+
+        .photo-fill-button.is-disabled ::deep input[type="file"] {
+            cursor: progress;
+        }
+
+    .photo-fill-button:focus-within {
+        outline: 2px solid #315c3e;
+        outline-offset: 3px;
+    }
+
+.photo-fill-preview {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #e0e6df;
+}
+
+.photo-fill-status {
+    color: #68756a;
+    font-size: var(--fs-sm);
+}
+
+.photo-fill-error {
+    margin-top: 16px;
+}
+
+.photo-fill-result {
+    margin-top: 20px;
+}
+
+.photo-fill-summary {
+    margin: 0 0 12px;
+    color: #24372a;
+    font-weight: 600;
+}
+
+.photo-fill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .photo-fill-chips li {
+        padding: 6px 12px;
+        color: #315c3e;
+        background: #e8f2e6;
+        border-radius: 999px;
+        font-size: var(--fs-sm);
+    }
+
+        .photo-fill-chips li span {
+            margin-left: 4px;
+            color: #68756a;
+            font-size: 0.85em;
+        }
+
+.photo-fill-skipped {
+    margin-top: 14px;
+    color: #68756a;
+    font-size: var(--fs-sm);
+}
+
+    .photo-fill-skipped summary {
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .photo-fill-skipped ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+    }
+
+.photo-fill-note {
+    margin: 14px 0 0;
+    color: #68756a;
+    font-size: var(--fs-sm);
+}
+
+@media (max-width: 640px) {
+    .photo-fill-button {
+        width: 100%;
+    }
+}
+
+/* tryb ciemny */
+:root[data-theme="dark"] .photo-fill {
+    background: var(--d-soft);
+    border-color: var(--d-border-strong);
+}
+
+:root[data-theme="dark"] .photo-fill-preview {
+    border-color: var(--d-border);
+}
+
+:root[data-theme="dark"] .photo-fill-summary {
+    color: var(--d-text);
+}
+
+:root[data-theme="dark"] .photo-fill-chips li {
+    color: var(--d-accent);
+    background: var(--d-surface-2);
+}
+
+    :root[data-theme="dark"] .photo-fill-chips li span,
+    :root[data-theme="dark"] .photo-fill-status,
+    :root[data-theme="dark"] .photo-fill-skipped,
+    :root[data-theme="dark"] .photo-fill-note {
+        color: var(--d-text-2);
+    }
