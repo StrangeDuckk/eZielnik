@@ -78,12 +78,12 @@ MAX_IMAGE_SIDE = 1024
 MAX_UPLOAD_BYTES = 12 * 1024 * 1024
 
 # ----- wypełnianie formularza (progi pewności 0–1; niżej = więcej pól, ale więcej pomyłek) -----
-FORM_TYPE_MIN = _float("FORM_TYPE_MIN", 0.50)     # typ rośliny
+FORM_TYPE_MIN = _float("FORM_TYPE_MIN", 0.20)     # typ rośliny
 FORM_ORGAN_MIN = _float("FORM_ORGAN_MIN", 0.30)   # czy dana część jest widoczna na zdjęciu
 FORM_FRUIT_MIN = _float("FORM_FRUIT_MIN", 0.40)   # owoc – wyżej, bo pąki i kwiaty łatwo wziąć za owoce
 FORM_ROOT_MIN = _float("FORM_ROOT_MIN", 0.45)     # korzeń – tylko gdy naprawdę go widać
-FORM_FIELD_MIN = _float("FORM_FIELD_MIN", 0.40)   # kolor / kształt
-FORM_SURFACE_MIN = _float("FORM_SURFACE_MIN", 0.55)  # powierzchnia – trudniej ją ocenić ze zdjęcia
+FORM_FIELD_MIN = _float("FORM_FIELD_MIN", 0.20)   # kolor / kształt
+FORM_SURFACE_MIN = _float("FORM_SURFACE_MIN", 0.20)  # powierzchnia
 FORM_KINGDOM_WEIGHT = _float("FORM_KINGDOM_WEIGHT", 0.5)    # grzyb czy roślina: ile waży królestwo wg BioCLIP
 FORM_PALETTE_WEIGHT = _float("FORM_PALETTE_WEIGHT", 0.45)    # kolor: ile waży paleta zdjęcia
 FORM_FLAG_MIN = _float("FORM_FLAG_MIN", 0.85)     # pola Tak/Nie

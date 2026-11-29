@@ -45,9 +45,9 @@ tools/eval.py         test trafności na własnych zdjęciach (tabela do pracy)
 | `FORM_MODEL` | `hf-hub:laion/CLIP-ViT-B-16-laion2B-s34B-b88K` | model formularza (~0,6 GB RAM); pusty = formularz wypełnia BioCLIP |
 | `PLANTCLEF_ENABLED` | `true` | `false` = tylko BioCLIP (2 głosy), ~0,4 GB RAM mniej |
 | `PLANTCLEF_IMG_SIZE` | `518` | `392` = ok. 2× szybciej, minimalnie mniej dokładnie |
-| `FORM_FIELD_MIN` | `0.40` | od jakiej pewności model wpisuje cechę do formularza |
-| `FORM_TYPE_MIN` | `0.50` | to samo dla typu rośliny |
-| `FORM_SURFACE_MIN` | `0.55` | to samo dla powierzchni (trudniej ją ocenić ze zdjęcia) |
+| `FORM_FIELD_MIN` | `0.20` | od jakiej pewności model wpisuje cechę do formularza |
+| `FORM_TYPE_MIN` | `0.20` | to samo dla typu rośliny |
+| `FORM_SURFACE_MIN` | `0.20` | to samo dla powierzchni |
 | `FORM_ORGAN_MIN` | `0.30` | od jakiej pewności część rośliny (liść, kwiat, pień) uznaje się za widoczną |
 | `FORM_FRUIT_MIN` | `0.40` | to samo dla owocu (pąki i kwiaty łatwo wziąć za owoce) |
 | `FORM_ROOT_MIN` | `0.45` | to samo dla korzenia – wypełniany tylko, gdy naprawdę go widać |

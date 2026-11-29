@@ -48,7 +48,7 @@ namespace HerbRecognition_APIs.Services.Recognition
         public const string SourcePlantclef = "plantclef-photo";
 
         /// <summary>Od tej pewności cecha odczytana ze zdjęcia trafia do formularza dodawania rośliny.</summary>
-        public const double FormFillMinConfidence = 0.50;
+        public const double FormFillMinConfidence = 0.20;
 
         public async Task<FormFillResultDTO> FillFormAsync(byte[] image, CancellationToken ct)
         {

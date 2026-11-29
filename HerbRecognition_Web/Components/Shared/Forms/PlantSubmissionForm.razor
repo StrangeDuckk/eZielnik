@@ -17,7 +17,7 @@
     - wyszukiwanie: SearchMode = true, nic nie jest wymagane, pola Tak/Nie mają opcję
       "Nie wiem", a przycisk wywołuje OnSearch z kryteriami wyszukiwania.
     - FillFromPhoto = true: na górze sekcja "Wypełnij ze zdjęcia" – model odczytuje cechy
-      widoczne na zdjęciu i wpisuje te, których jest pewny co najmniej w 50%, tylko do pustych pól.
+      widoczne na zdjęciu i wpisuje te, których jest pewny co najmniej w 20%, tylko do pustych pól.
     Błędy rzucone przez OnSubmit/OnSecondary są wyświetlane nad przyciskami.
     Po nieudanej próbie wysłania brakujące pola są podświetlone na czerwono (z opisem pod polem),
     a strona przewija się do pierwszej sekcji z błędem. Podświetlenie znika, gdy pole zostanie uzupełnione.
@@ -573,7 +573,7 @@ else
                                     {
                                         <option value="@x.Id">@x.Name</option>
                                     }
-                                </InputSelect> 
+                                </InputSelect>
                             </div>
 
                             <div class="submission-field">
@@ -654,7 +654,7 @@ else
                                     {
                                         <option value="@x.Id">@x.Name</option>
                                     }
-                                </InputSelect> 
+                                </InputSelect>
                             </div>
 
                             <div class="submission-field">
@@ -724,7 +724,7 @@ else
                                     {
                                         <option value="@x.Id">@x.Name</option>
                                     }
-                                </InputSelect> 
+                                </InputSelect>
                             </div>
 
                             <div class="submission-field @FieldError(Bad(form.CreateFruitDTO!.FruitShapeId <= 0))">
@@ -1189,7 +1189,7 @@ else
     private List<(FormFillFieldDTO Field, string Reason)> photoFillSkipped = new();
     private bool photoFillAddedToPhotos;
 
-    private int PhotoFillPercent => (int)Math.Round((photoFillResult?.MinConfidence ?? 0.5) * 100);
+    private int PhotoFillPercent => (int)Math.Round((photoFillResult?.MinConfidence ?? 0.2) * 100); //pewnosc od wypelnienia formularza
 
     private async Task OnFillPhotoSelectedAsync(InputFileChangeEventArgs e)
     {
