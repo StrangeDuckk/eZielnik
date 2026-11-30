@@ -1,5 +1,3 @@
-- wypelnienie formularza do dodania nowej rosliny zdjeciem
-
 - poprawic wszistkie read me
 
 ------------------------------------- jesli starczy czasu: -------------------------
