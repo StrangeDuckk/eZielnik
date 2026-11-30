@@ -21,7 +21,7 @@ namespace HerbRecognition_APIs.Controllers
             await RunAsync(photo, image => recognition.RecognizeAsync(image, ct), ct);
 
         // POST api/recognize/form  (multipart/form-data, pole "photo")
-        // Formularz dodawania rośliny wypełniony ze zdjęcia – tylko cechy z pewnością od 50%.
+        // Formularz dodawania rośliny wypełniony ze zdjęcia – tylko cechy z pewnością od 20%.
         [HttpPost("form")]
         [RequestSizeLimit(MaxUploadBytes)]
         [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadBytes)]
